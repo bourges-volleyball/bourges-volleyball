@@ -29,6 +29,24 @@
   # Empeche l'embeddage dans un iframe (meme si frame-ancestors 'none' dans CSP)
   X-Frame-Options: DENY
   
+# Decap CMS compile ses modeles en JavaScript. Autorisation limitee a sa page HTML.
+# Recalculer les empreintes SHA-256 si ses scripts inline sont modifies.
+/admin/
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'unsafe-eval' 'sha256-jGjMWfkekGa5zFvZlXgUnsqP+WrT8B/86RTJgW4cnTs=' 'sha256-piQmbA2NkUUMqrVMMUZaZg30C7jVAu0XSCB4puvq9Q0=' 'sha256-JtRj+jh/1hzFyxI9ryiUUwvcFgDakNRREh7wod3Sv54=' 'sha256-bq0muf3gH9fyye5pJoLPB63YEubXLksU0hiIC5xdOIM=' https://identity.netlify.com https://unpkg.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://www.flunch.fr https://www.ville-bourges.fr https://www.departement18.fr https://www.creps-idf.fr https://media.engage-sports.com; font-src 'self'; connect-src 'self' https://identity.netlify.com; frame-src 'self' https://identity.netlify.com; frame-ancestors 'none'; form-action 'self'; base-uri 'self'
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+
+/admin/index.html
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'unsafe-eval' 'sha256-jGjMWfkekGa5zFvZlXgUnsqP+WrT8B/86RTJgW4cnTs=' 'sha256-piQmbA2NkUUMqrVMMUZaZg30C7jVAu0XSCB4puvq9Q0=' 'sha256-JtRj+jh/1hzFyxI9ryiUUwvcFgDakNRREh7wod3Sv54=' 'sha256-bq0muf3gH9fyye5pJoLPB63YEubXLksU0hiIC5xdOIM=' https://identity.netlify.com https://unpkg.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://www.flunch.fr https://www.ville-bourges.fr https://www.departement18.fr https://www.creps-idf.fr https://media.engage-sports.com; font-src 'self'; connect-src 'self' https://identity.netlify.com; frame-src 'self' https://identity.netlify.com; frame-ancestors 'none'; form-action 'self'; base-uri 'self'
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+
 # Endpoints des fonctions serverless
 /.netlify/functions/*
   # Desactive la mise en cache des reponses d'API
