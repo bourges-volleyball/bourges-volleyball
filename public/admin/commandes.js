@@ -12,19 +12,6 @@ var blocResume = document.getElementById("blocResume");
 var blocListe = document.getElementById("blocListe");
 var blocEssai = document.getElementById("blocEssai");
 
-// SECURITE : Verification immediate de l'authentification
-// Si l'utilisateur n'est pas connecte, on cache tout et on affiche l'erreur
-function verifierAuth() {
-  if (!identite) {
-    // Widget non charge : rediriger vers la connexion
-    window.location.href = "https://identity.netlify.com/v1/authorize?response_type=token&client_id=" + 
-      (window.NETLIFY_SITE_ID || "") + "&redirect_uri=" + encodeURIComponent(window.location.href);
-    return false;
-  }
-  
-  return identite.currentUser() !== null;
-}
-
 function el(tag, texte, classe) {
   var e = document.createElement(tag);
   if (texte != null) e.textContent = texte;
@@ -42,7 +29,7 @@ function ligne(l) {
       const jours = Array.isArray(d.jours) ? d.jours.map(jour).join(", ") : d.jours ? `${d.jours} jour(s)` : "";
       const quoi = [d.taille, jours, ...(d.options ?? [])].filter(Boolean).join(" · ");
       const texte = [d.participant, quoi].filter(Boolean).join(" : ");
-      return texte && texte + (d.montant != null && l.quantite > 1 ? ` (${enEuros.format(d.montant / 100)})` : "");
+      return texte && texte + (d.montant != null && l.quantite > 1 ? ` (${euros.format(d.montant / 100)})` : "");
     })
     .filter(Boolean);
   if (precis.length) {
@@ -150,7 +137,7 @@ var EXEMPLES = []; // Exemples supprimes pour des raisons de securite
 
 function appel(methode, corps) {
   if (essai) return Promise.resolve(new Response(JSON.stringify(methode === "GET" ? EXEMPLES : { ok: true })));
-  return identite.currentUser().jwt().then(function (jeton) {
+  return jetonSession().then(function (jeton) {
     return fetch("/.netlify/functions/commandes", {
       method: methode,
       headers: { authorization: "Bearer " + jeton, "content-type": "application/json" },
@@ -171,9 +158,12 @@ function marquer(c, caseRemis, bloc) {
 }
 
 function charger() {
+  erreurAcces.hidden = true;
+  etat.hidden = false;
   etat.textContent = "Chargement…";
   appel("GET").then(function (r) {
-    if (r.status === 401) throw new Error("Session expirée : reconnectez-vous.");
+    if (r.status === 401) throw new SessionInvalide("Session expirée. Reconnectez-vous.");
+    if (r.status === 403) throw new Error("Ce compte ne peut pas consulter les commandes (403).");
     if (!r.ok) throw new Error("La liste n'a pas pu être chargée (" + r.status + ").");
     return r.json();
   }).then(function (liste) {
@@ -188,8 +178,9 @@ function charger() {
     ["contenu", "blocResume", "blocListe"].forEach(function (id) { document.getElementById(id).hidden = !liste.length; });
     afficher();
   }).catch(function (e) {
+    if (e instanceof SessionInvalide) return demanderConnexion(e.message);
     etat.hidden = false;
-    etat.textContent = e.message;
+    etat.textContent = e instanceof TypeError ? "Impossible de joindre le service des commandes. Rechargez la page pour réessayer." : e.message;
   });
 }
 
@@ -238,10 +229,10 @@ document.getElementById("tester").addEventListener("click", function () {
   var sortie = document.getElementById("resultatEssai");
   sortie.hidden = false;
   sortie.textContent = "Test en cours…";
-  identite.currentUser().jwt().then(function (jeton) {
+  jetonSession().then(function (jeton) {
     return fetch("/.netlify/functions/essai-helloasso", { method: "POST", headers: { authorization: "Bearer " + jeton } });
   }).then(function (r) {
-    if (r.status === 401) throw new Error("session expirée : reconnectez-vous.");
+    if (r.status === 401) throw new SessionInvalide("Session expirée. Reconnectez-vous.");
     if (!r.ok) throw new Error("le test n'a pas pu se lancer (" + r.status + ").");
     return r.json();
   }).then(function (j) {
@@ -255,65 +246,55 @@ document.getElementById("tester").addEventListener("click", function () {
       lien,
     );
   }).catch(function (e) {
+    if (e instanceof SessionInvalide) return demanderConnexion(e.message);
     sortie.textContent = "Échec : " + e.message;
   });
 });
 
 choix.addEventListener("change", afficher);
 
-// Bouton de connexion dans le message d'erreur
-document.getElementById("boutonConnexion").addEventListener("click", function(e) {
-  e.preventDefault();
-  if (identite) identite.open("login");
-});
+class SessionInvalide extends Error {}
 
-document.getElementById("seConnecter").addEventListener("click", function() { 
-  if (identite) identite.open("login"); 
-});
-
-// Widget Netlify absent (bloque par le reseau, ou essai sur l'ordinateur)
-if (!identite) {
-  identite = { on: function () {}, open: function () {}, close: function () {} };
-  if (!essai) etat.textContent = "La connexion Netlify n'a pas pu se charger. Rechargez la page.";
+async function jetonSession() {
+  const user = identite.currentUser();
+  if (!user) throw new SessionInvalide("Reconnectez-vous pour consulter les commandes.");
+  try {
+    return await user.jwt();
+  } catch (error) {
+    if ([400, 401, 403].includes(error?.status)) {
+      throw new SessionInvalide("Session expirée. Reconnectez-vous.");
+    }
+    throw error;
+  }
 }
 
-// Verification initiale de l'authentification
+function demanderConnexion(message) {
+  commandes = [];
+  contenu.hidden = blocResume.hidden = blocListe.hidden = blocEssai.hidden = true;
+  erreurAcces.hidden = false;
+  etat.hidden = !message;
+  etat.textContent = message || "";
+}
+
 if (essai) {
   document.getElementById("essai").hidden = false;
   charger();
+} else if (!identite) {
+  etat.textContent = "Netlify Identity n’a pas pu se charger. Rechargez la page.";
 } else {
-  // Verifier si l'utilisateur est connecte
-  var user = identite.currentUser();
-  if (!user) {
-    // Utilisateur non connecte : afficher l'erreur et cacher le contenu
-    erreurAcces.hidden = false;
-    contenu.hidden = true;
-    blocResume.hidden = true;
-    blocListe.hidden = true;
-    blocEssai.hidden = true;
-    
-    // Ecouter les changements d'authentification
-    identite.on("login", function() {
-      window.location.reload();
-    });
-  } else {
-    // Utilisateur connecte : charger les commandes
-    charger();
-  }
-  
-  identite.on("init", function (user) {
-    if (user) return charger();
-    erreurAcces.hidden = false;
-    contenu.hidden = true;
-    blocResume.hidden = true;
-    blocListe.hidden = true;
-    blocEssai.hidden = true;
+  document.getElementById("boutonConnexion").addEventListener("click", function (e) {
+    e.preventDefault();
+    identite.open("login");
   });
-  
+
+  // Le widget initialise la session après le chargement de la page.
+  identite.on("init", function (user) {
+    if (user) charger();
+    else demanderConnexion();
+  });
   identite.on("login", function () {
     identite.close();
-    window.location.reload();
+    charger();
   });
+  identite.on("logout", function () { demanderConnexion(); });
 }
-// Pas d'init() ici : charge par une balise <script> de la page, le
-// widget s'initialise seul, apres que ces ecouteurs sont poses.
