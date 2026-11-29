@@ -1,17 +1,17 @@
 ---
-import { dateLongue, heure, gagne, finDuMatch } from "../lib/donnees";
+import { dateLongue, heure, gagne, finDuMatch, nomClubMatch, libelleMatch } from "../lib/donnees";
 import type { CollectionEntry } from "astro:content";
 
 interface Props {
-  aVenir: CollectionEntry<"matchs">[];
+  aVenir?: CollectionEntry<"matchs">[];
   resultats: CollectionEntry<"matchs">[];
 }
 const { aVenir, resultats } = Astro.props;
 ---
 
 <section class="section wrap" id="match">
-  <div class="bande-in">
-    <div>
+  <div class:list={["bande-in", { "avec-prochain": aVenir }]}>
+    {aVenir && <div>
       {/* Toutes les rencontres a venir sont dans la page ; le script montre la
           premiere qui n'est pas passee. Le « prochain match » avance donc
           tout seul, sans attendre une nouvelle publication du site. */}
@@ -24,7 +24,7 @@ const { aVenir, resultats } = Astro.props;
               {m.data.competition}
             </p>
             <div class="versus">
-              <span class="team home">Bourges VB</span>
+              <span class="team home">{nomClubMatch(m)}</span>
               <span class="vs">{m.data.domicile ? "reçoit" : "se déplace à"}</span>
               <span class="team">{m.data.adversaire}</span>
             </div>
@@ -50,7 +50,7 @@ const { aVenir, resultats } = Astro.props;
           prochaine journée est publié dès qu'il est connu.
         </p>
       </div>
-    </div>
+    </div>}
 
     <div>
       <p class="eyebrow">Derniers résultats</p>
@@ -61,15 +61,15 @@ const { aVenir, resultats } = Astro.props;
               <li class:list={{ win: gagne(m) }}>
                 <span class="r-team">
                   {m.data.domicile
-                    ? `Bourges VB \u2014 ${m.data.adversaire}`
-                    : `${m.data.adversaire} \u2014 Bourges VB`}
+                    ? `${nomClubMatch(m)} \u2014 ${m.data.adversaire}`
+                    : `${m.data.adversaire} \u2014 ${nomClubMatch(m)}`}
                 </span>
                 <span class="r-score">
                   {m.data.domicile
                     ? `${m.data.scoreNous} \u2014 ${m.data.scoreEux}`
                     : `${m.data.scoreEux} \u2014 ${m.data.scoreNous}`}
                 </span>
-                {m.data.sets && <span class="r-sets">{m.data.sets}</span>}
+                <span class="r-sets">{[libelleMatch(m), m.data.sets].filter(Boolean).join(" · ")}</span>
               </li>
             ))}
           </ul>
@@ -77,7 +77,7 @@ const { aVenir, resultats } = Astro.props;
           <p class="vide">Les résultats apparaîtront ici après la première journée.</p>
         )
       }
-      <p class="plus"><a class="lien" href="/matchs/">Tout le calendrier</a></p>
+      <p class="plus"><a class="lien" href="/matchs/">Tous les résultats</a></p>
     </div>
   </div>
 </section>
@@ -88,7 +88,7 @@ const { aVenir, resultats } = Astro.props;
     gap: clamp(1.5rem, 4vw, 3rem);
   }
   @media (min-width: 940px) {
-    .bande-in {
+    .bande-in.avec-prochain {
       grid-template-columns: 1.25fr 1fr;
     }
   }

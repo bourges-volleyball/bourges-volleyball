@@ -16,7 +16,7 @@
   # - Bloque les scripts inline et externes non autorises
   # - Autorise seulement les scripts du site lui-meme
   # - identity.netlify.com est necessaire pour l'authentification des benevoles
-  Content-Security-Policy: default-src 'none'; script-src 'self' https://identity.netlify.com https://unpkg.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.helloasso.com https://api.helloasso-sandbox.com; frame-src https://identity.netlify.com; frame-ancestors 'none'; form-action 'self'; base-uri 'self'
+  Content-Security-Policy: default-src 'none'; script-src 'self' https://identity.netlify.com https://unpkg.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.flunch.fr https://www.ville-bourges.fr https://www.departement18.fr https://www.creps-idf.fr https://media.engage-sports.com; font-src 'self'; connect-src 'self' https://api.helloasso.com https://api.helloasso-sandbox.com; frame-src https://identity.netlify.com; frame-ancestors 'none'; form-action 'self'; base-uri 'self'
   
   # Politique de permissions (remplace Feature-Policy)
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()

@@ -39,6 +39,11 @@ import Base from "../../layouts/Base.astro";
   const $ = (s: string) => document.querySelector<HTMLElement>(s)!;
   const p = new URLSearchParams(location.search);
   const campagne = p.get("campagne") ?? "";
+  const don = campagne === "don-bvb";
+  if (don) {
+    $("[data-retour]").setAttribute("href", "/nous-soutenir/");
+    $("[data-retour]").firstElementChild!.textContent = "Retour à Nous soutenir";
+  }
   const adresse = `/.netlify/functions/paiement?campagne=${encodeURIComponent(campagne)}&commande=${encodeURIComponent(p.get("commande") ?? "")}`;
 
   type Detail = { participant?: string; taille?: string; jours?: string[] | number; options?: string[]; montant?: number };
@@ -82,7 +87,7 @@ import Base from "../../layouts/Base.astro";
     if (c?.statut === "payée") {
       dire(
         "Merci, c’est payé !",
-        c.categorie === "buvette"
+        don ? "Votre don au Bourges Volley-Ball a bien été confirmé par HelloAsso." : c.categorie === "buvette"
           ? "Montrez cet écran à la buvette pour être servi."
           : "Votre commande est enregistrée. HelloAsso vous envoie le reçu par mail.",
       );
@@ -99,6 +104,11 @@ import Base from "../../layouts/Base.astro";
     // HelloAsso peut mettre quelques secondes a valider : on redemande
     if (c?.statut === "en attente" && !p.has("erreur") && essai < 4) {
       setTimeout(() => verifier(essai + 1), 2500);
+      return;
+    }
+
+    if (don) {
+      dire("Paiement non confirmé", "Consultez l’e-mail de confirmation HelloAsso ou contactez le club en cas de doute.");
       return;
     }
 

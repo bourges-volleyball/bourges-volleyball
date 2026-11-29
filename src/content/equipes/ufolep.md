@@ -1,9 +1,10 @@
 ---
 nom: "Ufolep"
-ordre: 6
-ageMin: 15
+ordre: 7
+ageMin: 18
+federation: "UFOLEP"
 ageMax: 99
-niveau: "Loisir mixte et M18 · départemental du Cher"
+niveau: "Loisir mixte – Départemental du Cher"
 creneaux:
   - jour: "Mardi"
     horaire: "20h30 – 22h00"
@@ -32,13 +33,7 @@ faire sans la charge d'un championnat régional.
 **85 €** la saison, **65 €** pour les étudiants et les demandeurs d'emploi,
 sur justificatif.
 
-## M18 filles et garçons
-
-Une section **M18 Ufolep**, féminine et masculine, engagée en départemental
-du Cher. Elle s'adresse aux jeunes nés en 2009, 2010 et 2011, et complète
-le parcours jeunes du club.
-
-**125 €** la saison.
+Les jeunes peuvent retrouver les créneaux des [M18 filles](/equipes/m18/) et des [M18 garçons](/equipes/m18-garcons/).
 
 Les entraînements ont lieu à **Léo Lagrange**, sauf le mardi soir qui se
 joue à **Yves du Manoir**, 70 rue de Turly.

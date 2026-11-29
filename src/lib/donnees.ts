@@ -1,5 +1,6 @@
 import { getCollection, getEntry } from "astro:content";
 import ffvb from "../data/ffvb.json";
+import ufolep from "../data/ufolep.json";
 import reglageBoutique from "../data/boutique.json";
 
 /* Toute la logique de tri et de filtrage vit ici, pour que l'accueil et les
@@ -35,14 +36,14 @@ const ages = (min: number, max: number) => (max >= 99 ? `${min} ans et plus` : `
 
 export async function planning() {
   const [liste, ecoles] = await Promise.all([equipes(), getEntry("pageEcoles", "ecoles-de-sport")]);
-  type Ligne = { jour: string; horaire: string; lieu: string; ville: boolean; qui: { nom: string; href: string }[]; pour: string; ageMin: number; ageMax: number };
+  type Ligne = { jour: string; horaire: string; lieu: string; ville: boolean; qui: { nom: string; href: string }[]; pour: string; ageMin: number; ageMax: number; groupe: string };
   const lignes = new Map<string, Ligne>();
-  const ajouter = (c: { jour: string; horaire: string }, lieu: string, ville: boolean, qui: Ligne["qui"][number], pour: string, ageMin = 0, ageMax = 0) => {
+  const ajouter = (c: { jour: string; horaire: string }, lieu: string, ville: boolean, qui: Ligne["qui"][number], pour: string, ageMin = 0, ageMax = 0, groupe = "Écoles de sport") => {
     const jour = JOURS.find((j) => j.toLowerCase() === c.jour.trim().toLowerCase()) ?? c.jour.trim();
-    const cle = [jour, c.horaire.trim(), lieu.trim(), ville].join("|");
+    const cle = [jour, c.horaire.trim(), lieu.trim(), groupe].join("|");
     const l = lignes.get(cle);
     if (!l) {
-      lignes.set(cle, { jour, horaire: c.horaire.trim(), lieu: lieu.trim(), ville, qui: [qui], pour, ageMin, ageMax });
+      lignes.set(cle, { jour, horaire: c.horaire.trim(), lieu: lieu.trim(), ville, qui: [qui], pour, ageMin, ageMax, groupe });
       return;
     }
     l.qui.push(qui);
@@ -51,7 +52,8 @@ export async function planning() {
   };
   for (const e of liste)
     for (const c of e.data.creneaux)
-      ajouter(c, c.gymnase ?? e.data.gymnase, false, { nom: e.data.nom, href: `/equipes/${e.id}/` }, "", e.data.ageMin, e.data.ageMax);
+      ajouter(c, c.gymnase ?? e.data.gymnase, false, { nom: e.data.nom, href: `/equipes/${e.id}/` }, "", e.data.ageMin, e.data.ageMax,
+        c.partageFFVolley ? "Jeunes – FFVolley et UFOLEP" : `${e.data.ageMax < 18 ? "Jeunes" : "Adultes"} – ${e.data.federation}`);
   for (const c of ecoles?.data.creneaux ?? [])
     ajouter(c, c.lieu, true, { nom: c.activite.split(/[,.:;]/)[0].trim(), href: "/nous-rejoindre/#ecoles-de-sport" }, `${c.public} · École de sport de la Ville`);
 
@@ -78,21 +80,50 @@ function estJoue(m: { data: { scoreNous?: number; scoreEux?: number } }) {
    scripts/ffvb.mjs) et presentees comme celles saisies a la main. Les
    benevoles n ont donc a saisir que les matchs Ufolep et amicaux. */
 type LigneClassement = { rang: number; nom: string; points: number; joues: number; gagnes: number; perdus: number; nous: boolean };
-const FFVB = ffvb as unknown as {
-  matchs: { id: string; equipe: string; competition: string; date: string; domicile: boolean; adversaire: string;
-    lieu: string | null; scoreNous?: number; scoreEux?: number; sets?: string; forfait?: boolean }[];
-  classements?: Record<string, LigneClassement[]>;
+type RencontreImportee = {
+  id: string; sourceId?: string; equipe: string; competition: string; date: string; domicile: boolean; adversaire: string;
+  lieu?: string | null; scoreNous?: number; scoreEux?: number; sets?: string; forfait?: boolean;
 };
+const FFVB = ffvb as { matchs: RencontreImportee[]; classements?: Record<string, LigneClassement[]> };
 
-/** Classement de chaque poule FFVolley, par equipe du club, dans l'ordre des poules. */
+/** Classement de chaque poule FFVolley, par équipe du club, dans l’ordre des poules. */
 export const classements: Record<string, LigneClassement[]> = FFVB.classements ?? {};
 
-function depuisFFVB() {
-  return FFVB.matchs.map((m) => ({
-    id: `ffvb-${m.id}`,
+type MatchIdentifie = { id: string; data: { equipe: string; competition: string; sourceId?: string } };
+
+export function federationMatch(m: MatchIdentifie) {
+  if (m.id.startsWith("ffvb-") || /\b(?:ffvb|ffvolley)\b/i.test(m.data.competition)) return "FFVolley";
+  if (m.id.startsWith("ufolep-") || /\bufolep\b/i.test(m.data.competition) || /\bBVB\s*\d+\b/i.test(m.data.equipe)) return "UFOLEP";
+}
+
+const codeBvb = (nom: string) => nom.match(/\bBVB\s*(\d+)\b/i)?.[1];
+
+export function nomClubMatch(m: MatchIdentifie) {
+  const code = federationMatch(m) === "UFOLEP" ? codeBvb(m.data.equipe) : undefined;
+  return code ? "BVB" + code : "Bourges VB";
+}
+
+export function libelleMatch(m: MatchIdentifie, equipes = [m.data.equipe]) {
+  const federation = federationMatch(m);
+  if (federation === "FFVolley") return ["FFVB", ...equipes].join(" · ");
+  if (federation === "UFOLEP") {
+    const noms = equipes.map((nom) => {
+      const code = codeBvb(nom);
+      return code ? "BVB" + code : nom;
+    });
+    const categorie = noms.every((nom) => /^BVB\d+$/.test(nom)) ? "Seniors" : undefined;
+    return [federation, categorie, noms.join(" et ")].filter(Boolean).join(" · ");
+  }
+  return [...new Set([m.data.competition, ...equipes])].filter(Boolean).join(" · ");
+}
+
+function rencontresImportees(matchs: RencontreImportee[], source: "ffvb" | "ufolep") {
+  return matchs.map((m) => ({
+    id: source + "-" + m.id,
     data: {
       date: new Date(m.date),
       equipe: m.equipe,
+      sourceId: m.sourceId,
       adversaire: m.adversaire,
       domicile: m.domicile,
       competition: m.competition,
@@ -105,9 +136,29 @@ function depuisFFVB() {
   }));
 }
 
+/** Une rencontre entre deux BVB figure dans les deux fiches et une seule fois dans le calendrier commun. */
+export function rencontresUniques<T extends { id: string; data: { sourceId?: string; domicile: boolean } }>(matchs: T[]) {
+  const uniques = new Map<string, T>();
+  for (const m of matchs) {
+    const cle = m.data.sourceId ? "source-" + m.data.sourceId : m.id;
+    if (!uniques.has(cle) || m.data.domicile) uniques.set(cle, m);
+  }
+  return [...uniques.values()];
+}
+
 export async function matchs() {
-  const saisis = (await getCollection("matchs")).map((m) => ({ id: m.id, data: { ...m.data, forfait: false } }));
-  const tous = [...depuisFFVB(), ...saisis];
+  const importes = rencontresImportees(ufolep.matchs, "ufolep");
+  const normaliser = (texte: string) => texte.normalize("NFD").replace(/\p{Diacritic}|[^\p{L}\d]/gu, "").toLowerCase();
+  const cle = (m: (typeof importes)[number]) => [
+    nomClubMatch(m),
+    normaliser(m.data.adversaire),
+    m.data.date.toLocaleDateString("fr-CA", { timeZone: FUSEAU }),
+  ].join("|");
+  const depuisScore = new Set(importes.map(cle));
+  const saisis = (await getCollection("matchs"))
+    .map((m) => ({ id: m.id, data: { ...m.data, sourceId: undefined, forfait: false } }))
+    .filter((m) => federationMatch(m) !== "UFOLEP" || !depuisScore.has(cle(m)));
+  const tous = [...rencontresImportees(FFVB.matchs, "ffvb"), ...importes, ...saisis];
   const joues = tous
     .filter(estJoue)
     .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
@@ -246,29 +297,49 @@ export function euros(n: number) {
 export async function agenda(limite?: number) {
   const [{ aVenir }, evts] = await Promise.all([matchs(), getCollection("evenements")]);
   const maintenant = Date.now();
+  const equipesParRencontre = new Map<string, Set<string>>();
+  for (const m of aVenir) {
+    const cle = m.data.sourceId ?? m.id;
+    const equipes = equipesParRencontre.get(cle) ?? new Set<string>();
+    equipes.add(m.data.equipe);
+    equipesParRencontre.set(cle, equipes);
+  }
 
-  const depuisMatchs = aVenir.map((m) => ({
-    type: "match" as const,
-    categorie: m.data.equipe,
-    date: m.data.date,
-    jusqua: finDuMatch(m.data.date),
-    dateFin: undefined as Date | undefined,
-    avecHeure: true,
-    titre: m.data.domicile
-      ? `Bourges VB — ${m.data.adversaire}`
-      : `${m.data.adversaire} — Bourges VB`,
-    detail: m.data.competition,
-    lieu: m.data.lieu,
-    /* Pas de lien par ligne : toutes les rencontres menaient a la meme page,
-       ce qui donnait 44 liens identiques sur l'agenda. Le lien vers le
-       calendrier est desormais dans l'en-tete de section. */
-    lien: undefined as string | undefined,
-  }));
+  const depuisMatchs = rencontresUniques(aVenir).filter((m) => finDuMatch(m.data.date).getTime() >= maintenant).map((m) => {
+    const noms = [...(equipesParRencontre.get(m.data.sourceId ?? m.id) ?? [m.data.equipe])];
+    const federation = federationMatch(m);
+    return {
+      type: "match" as const,
+      categorie: m.data.equipe,
+      domicile: m.data.domicile,
+      federation,
+      libelle: libelleMatch(m, noms),
+      equipes: noms.map((nom) => {
+        const code = federation === "UFOLEP" ? codeBvb(nom) : undefined;
+        return [federation, code ? "bvb" + code : nom.trim().toLowerCase()].join(":");
+      }),
+      date: m.data.date,
+      jusqua: finDuMatch(m.data.date),
+      dateFin: undefined as Date | undefined,
+      avecHeure: true,
+      titre: m.data.domicile
+        ? `${nomClubMatch(m)} — ${m.data.adversaire}`
+        : `${m.data.adversaire} — ${nomClubMatch(m)}`,
+      detail: m.data.competition,
+      lieu: m.data.lieu,
+      // Le lien vers le calendrier figure dans l’en-tête de la section.
+      lien: undefined as string | undefined,
+    };
+  });
 
   const depuisEvts = evts
     .filter((e) => (e.data.dateFin ?? e.data.date).getTime() >= maintenant)
     .map((e) => ({
       type: e.data.type,
+      domicile: undefined,
+      federation: undefined,
+      libelle: LIBELLE_TYPE[e.data.type] ?? "Événement",
+      equipes: [],
       categorie: LIBELLE_TYPE[e.data.type] ?? "Événement",
       date: e.data.date,
       jusqua: new Date((e.data.dateFin ?? e.data.date).getTime() + 86400000),

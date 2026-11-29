@@ -8,16 +8,24 @@ const actif = (href: string) => (href === "/" ? ici === "/" : ici.startsWith(hre
 const aDesAlbums = (await getCollection("galerie")).length > 0;
 
 const liens = [
-  { href: "/le-club/", texte: "Le club" },
-  { href: "/equipes/", texte: "Équipes" },
-  { href: "/planning/", texte: "Planning" },
-  { href: "/agenda/", texte: "Agenda" },
+  { texte: "Le club", enfants: [
+    { href: "/le-club/", texte: "Présentation" },
+    { href: "/partenaires/", texte: "Partenaires" },
+    { href: "/contact/", texte: "Contact" },
+  ] },
+  { texte: "Jouer", enfants: [
+    { href: "/equipes/", texte: "Équipes" },
+    { href: "/planning/", texte: "Créneaux" },
+    { href: "/nous-rejoindre/", texte: "Nous rejoindre" },
+  ] },
   { href: "/matchs/", texte: "Matchs" },
+  { texte: "Vie du club", enfants: [
+    { href: "/actus/", texte: "Actus" },
+    { href: "/agenda/", texte: "Agenda" },
+    ...(aDesAlbums ? [{ href: "/galerie/", texte: "Galerie" }] : []),
+  ] },
+  { href: "/hors-les-murs/", texte: "Hors les murs" },
   { href: "/boutique/", texte: "Boutique" },
-  { href: "/actus/", texte: "Actus" },
-  ...(aDesAlbums ? [{ href: "/galerie/", texte: "Galerie" }] : []),
-  { href: "/partenaires/", texte: "Partenaires" },
-  { href: "/contact/", texte: "Contact" },
 ];
 ---
 
@@ -29,17 +37,23 @@ const liens = [
     </a>
 
     <nav class="bureau" aria-label="Navigation principale">
-      {
-        liens.map((l) => (
-          <a href={l.href} aria-current={actif(l.href) ? "page" : undefined}>
-            {l.texte}
-          </a>
-        ))
-      }
+    {liens.map((l) => l.enfants ? (
+      <details class="rubrique">
+        <summary class:list={{ actuel: l.enfants.some((enfant) => actif(enfant.href)) }}>{l.texte}</summary>
+        <ul class="sous-menu">
+          {l.enfants.map((enfant) => (
+            <li><a href={enfant.href} aria-current={actif(enfant.href) ? "page" : undefined}>{enfant.texte}</a></li>
+          ))}
+        </ul>
+      </details>
+    ) : (
+      <a href={l.href} aria-current={actif(l.href) ? "page" : undefined}>{l.texte}</a>
+    ))}
     </nav>
 
     {/* Pour les benevoles : la connexion se fait sur invitation seulement */}
     <a class="admin-head" href="/admin/" rel="nofollow"><span>Admin</span></a>
+    <a class="cta-head soutien-head" href="/nous-soutenir/" aria-current={actif("/nous-soutenir/") ? "page" : undefined}><span>Nous soutenir</span></a>
     <a class="cta-head" href="/nous-rejoindre/"><span>Nous rejoindre</span></a>
 
     <button
@@ -57,13 +71,18 @@ const liens = [
   </div>
 
   <nav class="mobile" id="menu-mobile" aria-label="Navigation principale" hidden>
-    {
-      liens.map((l) => (
-        <a href={l.href} aria-current={actif(l.href) ? "page" : undefined}>
-          {l.texte}
-        </a>
-      ))
-    }
+    {liens.map((l) => l.enfants ? (
+      <details class="rubrique">
+        <summary class:list={{ actuel: l.enfants.some((enfant) => actif(enfant.href)) }}>{l.texte}</summary>
+        <ul class="sous-menu">
+          {l.enfants.map((enfant) => (
+            <li><a href={enfant.href} aria-current={actif(enfant.href) ? "page" : undefined}>{enfant.texte}</a></li>
+          ))}
+        </ul>
+      </details>
+    ) : (
+      <a href={l.href} aria-current={actif(l.href) ? "page" : undefined}>{l.texte}</a>
+    ))}
     <a class="mobile-cta" href="/nous-rejoindre/">Nous rejoindre</a>
     <a class="mobile-admin" href="/admin/" rel="nofollow">Administration du site</a>
   </nav>
@@ -92,8 +111,8 @@ const liens = [
     line-height: 0.95;
   }
 
-  .bureau { display: flex; gap: 1.25rem; flex-wrap: wrap; }
-  .bureau a {
+  .bureau { display: flex; gap: clamp(0.7rem, 1.5vw, 1.25rem); align-items: center; }
+  .bureau a, .bureau summary {
     text-decoration: none;
     font-family: "Barlow Semi Condensed", sans-serif;
     font-weight: 600;
@@ -106,7 +125,19 @@ const liens = [
     white-space: nowrap;
   }
   .bureau a:hover,
+  .bureau summary:hover,
+  .bureau summary.actuel,
   .bureau a[aria-current="page"] { border-bottom-color: var(--signal); color: var(--signal); }
+
+  .rubrique { position: relative; }
+  .rubrique summary { cursor: pointer; list-style: none; }
+  .rubrique summary::-webkit-details-marker { display: none; }
+  .rubrique summary::after { content: ""; display: inline-block; width: 0.35em; height: 0.35em; border-right: 1px solid; border-bottom: 1px solid; transform: rotate(45deg); margin: 0 0.1em 0.2em 0.55em; }
+  .rubrique[open] summary::after { transform: rotate(225deg); }
+  .sous-menu { list-style: none; padding: 0; margin: 0; }
+  .bureau .sous-menu { position: absolute; top: 100%; left: -0.65rem; min-width: 10rem; border: 1px solid var(--hair); background: var(--noir-2); }
+  .bureau .sous-menu a { display: block; padding: 0.7rem 0.85rem; border: 0; }
+  .bureau .sous-menu a:hover { background: var(--noir-3); }
 
   /* S'inscrire : l'action que le site existe pour provoquer */
   .cta-head {
@@ -123,9 +154,19 @@ const liens = [
     display: inline-block;
     transition: background 0.12s;
     flex: none;
+    white-space: nowrap;
   }
   .cta-head span { display: inline-block; transform: skewX(10deg); }
   .cta-head:hover { background: var(--signal-fonce); }
+  .soutien-head {
+    background: transparent;
+    color: var(--signal);
+    box-shadow: inset 0 0 0 1px var(--signal);
+  }
+  .soutien-head:hover, .soutien-head[aria-current="page"] {
+    background: var(--signal);
+    color: var(--sur-signal);
+  }
 
   /* Acces des benevoles a l'administration : meme forme, en creux */
   .admin-head {
@@ -172,12 +213,7 @@ const liens = [
 
   .mobile { display: none; }
 
-  /* 1300 px : le menu complet demande environ 1290 px (logo + 10 liens,
-     Planning, Boutique et Galerie compris, + Admin + Nous rejoindre), marges
-     comprises. En dessous, il passait sur deux lignes. Au-dela, on affichait
-     un menu burger a des visiteurs qui avaient la place pour la navigation
-     entiere (1366 px, l'ecran d'ordinateur portable le plus courant). */
-  @media (max-width: 1300px) {
+  @media (max-width: 1149px) {
     .bureau { display: none; }
     .burger { display: grid; }
     /* Le bouton d'inscription reste visible : c'est la raison d'etre du site */
@@ -192,7 +228,7 @@ const liens = [
       overflow-y: auto;
     }
     .mobile[hidden] { display: none; }
-    .mobile a {
+    .mobile a, .mobile summary {
       text-decoration: none;
       font-family: "Barlow Condensed", sans-serif;
       font-weight: 800;
@@ -202,6 +238,8 @@ const liens = [
       border-bottom: 1px solid var(--hair);
       background: var(--noir-2);
     }
+    .mobile .sous-menu a { display: block; padding-left: calc(var(--pad) + 1.25rem); font-size: 1.15rem; }
+    .mobile summary.actuel,
     .mobile a[aria-current="page"] { color: var(--signal); }
     .mobile a:active { background: var(--noir-3); }
     .mobile-cta {
@@ -223,8 +261,12 @@ const liens = [
     .admin-head { display: none; }
   }
 
+  @media (max-width: 520px) {
+    .cta-head:not(.soutien-head) { display: none; }
+  }
+
   @media (max-width: 420px) {
-    .cta-head { display: none; }
+    .bar { gap: 0.6rem; }
     .mark span { font-size: 1rem; }
   }
 </style>
@@ -232,6 +274,21 @@ const liens = [
 <script>
   const burger = document.getElementById("burger");
   const menu = document.getElementById("menu-mobile");
+  const rubriques = [...document.querySelectorAll<HTMLDetailsElement>("header .rubrique")];
+
+  document.addEventListener("click", (e) => {
+    if (!(e.target instanceof Node)) return;
+    for (const rubrique of rubriques) if (!rubrique.contains(e.target)) rubrique.open = false;
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || !(e.target instanceof Element)) return;
+    const rubrique = e.target.closest<HTMLDetailsElement>(".rubrique[open]");
+    if (!rubrique) return;
+    rubrique.open = false;
+    rubrique.querySelector("summary")?.focus();
+    e.preventDefault();
+  });
 
   if (burger && menu) {
     const basculer = (ouvert: boolean) => {
@@ -246,16 +303,13 @@ const liens = [
 
     // Fermer avec Echap, sans quoi le menu piege la navigation au clavier
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && burger.getAttribute("aria-expanded") === "true") {
+      if (e.key === "Escape" && !e.defaultPrevented && burger.getAttribute("aria-expanded") === "true") {
         basculer(false);
         burger.focus();
       }
     });
 
-    // Repasser en affichage bureau (au-dela du seuil du CSS ci-dessus, 1300 px)
-    // doit refermer le menu, sinon il reste
-    // ouvert et invisible, et le bouton se desynchronise.
-    const large = matchMedia("(min-width: 1301px)");
+    const large = matchMedia("(min-width: 1150px)");
     large.addEventListener("change", (e) => {
       if (e.matches) basculer(false);
     });

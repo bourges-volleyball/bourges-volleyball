@@ -6,11 +6,16 @@ import { planning } from "../lib/donnees";
    avec les creneaux des fiches Equipes et ceux des ecoles de sport de la
    Ville (Textes des pages). */
 const semaine = await planning();
+const publics = [
+  { titre: "Jeunes", groupes: ["FFVolley", "UFOLEP", "FFVolley et UFOLEP"] },
+  { titre: "Adultes", groupes: ["FFVolley", "UFOLEP"] },
+  { titre: "Écoles de sport", groupes: [""] },
+];
 ---
 
 <Base
   titre="Planning de la semaine"
-  description="Tous les entraînements du Bourges Volley-Ball, jour par jour : horaires, catégories et gymnases, des M13 aux seniors et au loisir."
+  description="Tous les entraînements du Bourges Volley-Ball, jour par jour : horaires, catégories et gymnases, des M15 aux seniors et au loisir."
 >
   <section class="page-head wrap">
     <p class="eyebrow">Chaque semaine</p>
@@ -21,41 +26,44 @@ const semaine = await planning();
     </p>
   </section>
 
-  <section class="section wrap">
-    <ol class="semaine">
-      {
-        semaine.map((j, i) => (
-          <li class:list={["jour", { repos: !j.lignes.length }]} data-jour={i}>
-            <h2>
-              {j.jour}
-              <span class="auj" hidden>Aujourd’hui</span>
-            </h2>
-            {j.lignes.length ? (
-              <ul>
-                {j.lignes.map((l) => (
-                  <li class:list={["creneau", { ville: l.ville }]}>
-                    <p class="heure mono">{l.horaire}</p>
-                    <p class="qui">
-                      {l.qui.map((q, k) => (
-                        <>
-                          {k > 0 && " · "}
-                          <a href={q.href}>{q.nom}</a>
-                        </>
-                      ))}
-                    </p>
-                    <p class="pour">{l.pour}</p>
-                    <p class="lieu">{l.lieu}</p>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p class="vide">Pas d’entraînement</p>
-            )}
-          </li>
-        ))
-      }
-    </ol>
-  </section>
+  {publics.map(({ titre, groupes }) => (
+    <section class="section wrap">
+      <div class="section-head"><h2>{titre}</h2></div>
+      {groupes.map((federation) => {
+        const groupe = federation ? [titre, federation].join(" – ") : titre;
+        const jours = semaine.flatMap((j, i) => {
+          const lignes = j.lignes.filter((l) => l.groupe === groupe);
+          return lignes.length ? [{ ...j, i, lignes }] : [];
+        });
+        return jours.length > 0 && (
+          <div class="groupe">
+            {federation && <h3 class="federation">{federation}</h3>}
+            <ol class="semaine">
+              {jours.map((j) => (
+                <li class="jour" data-jour={j.i}>
+                  <h4>{j.jour}<span class="auj" hidden>Aujourd’hui</span></h4>
+                  <ul>
+                    {j.lignes.map((l) => (
+                      <li class:list={["creneau", { ville: l.ville }]}>
+                        <p class="heure mono">{l.horaire}</p>
+                        <p class="qui">
+                          {federation === "FFVolley et UFOLEP" && <span class="mixte">M18 mixte</span>}
+                          {l.qui.map((q, k) => <>{k > 0 && " · "}<a href={q.href}>{q.nom}</a></>)}
+                        </p>
+                        <p class="pour">{l.pour}</p>
+                        <p class="lieu">{l.lieu}</p>
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+              ))}
+            </ol>
+          </div>
+        );
+      })}
+      {titre === "Jeunes" && <p>Pour une inscription M13 sur surclassement, <a href="/contact/?sujet=surclassement">contactez le club</a>.</p>}
+    </section>
+  ))}
 
   <section class="section wrap appel">
     <h2>Venir essayer</h2>
@@ -67,8 +75,8 @@ const semaine = await planning();
 <script>
   // Page construite a l'avance : c'est le navigateur qui repere le jour
   const i = (new Date().getDay() + 6) % 7;
-  const jour = document.querySelector<HTMLElement>(`.jour[data-jour="${i}"]`);
-  if (jour) {
+  const jours = document.querySelectorAll<HTMLElement>(`.jour[data-jour="${i}"]`);
+  for (const jour of jours) {
     jour.classList.add("aujourdhui");
     jour.querySelector<HTMLElement>(".auj")!.hidden = false;
   }
@@ -81,10 +89,10 @@ const semaine = await planning();
     border: 1px solid var(--hair);
   }
   /* Une colonne par jour sur grand ecran, comme un emploi du temps */
-  @media (min-width: 1100px) { .semaine { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+  @media (min-width: 1100px) { .semaine { grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); } }
 
   .jour { background: var(--noir); padding: 1.1rem 1rem 1.3rem; display: grid; align-content: start; gap: 0.9rem; }
-  .jour h2 {
+  .jour h4 {
     font-size: 1.35rem;
     display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.2rem 0.6rem;
   }
@@ -112,15 +120,13 @@ const semaine = await planning();
   .heure { font-size: 1.05rem; font-weight: 600; color: var(--signal); }
   .ville .heure { color: var(--fg); }
   .qui { font-weight: 700; line-height: 1.25; }
+  .mixte { display: block; margin-bottom: 0.2rem; }
   .qui a { text-decoration: none; }
   .qui a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .groupe + .groupe { margin-top: 1.25rem; }
+  .federation { font-size: 1.45rem; margin-bottom: 0.55rem; }
   .pour, .lieu { font-size: 0.85rem; color: var(--fg-2); line-height: 1.35; }
 
-  .repos .vide { margin: 0; font-size: 0.9rem; color: var(--fg-2); }
-  /* Telephone : un jour sans entrainement tient sur une ligne */
-  @media (max-width: 1099px) {
-    .repos { grid-template-columns: auto 1fr; align-items: baseline; gap: 1rem; }
-  }
 
   .appel { border-top: 1px solid var(--hair); display: grid; gap: 0.9rem; justify-items: start; }
   .appel h2 { font-size: clamp(1.8rem, 5vw, 2.6rem); }

@@ -42,8 +42,9 @@ const equipes = defineCollection({
     ageMin: z.number(),
     ageMax: z.number(),
     niveau: z.string(),
+    federation: z.enum(["FFVolley", "UFOLEP"]).default("FFVolley"),
     // gymnase d'un creneau : seulement s'il differe de celui de l'equipe
-    creneaux: z.array(z.object({ jour: z.string(), horaire: z.string(), gymnase: facultatif(z.string()) })),
+    creneaux: z.array(z.object({ jour: z.string(), horaire: z.string(), gymnase: facultatif(z.string()), partageFFVolley: z.boolean().default(false) })),
     gymnase: z.string(),
     coach: z.string().optional(),
     tarif: z.number(),
@@ -86,6 +87,8 @@ const partenaires = defineCollection({
     niveau: z.enum(["principal", "officiel", "institutionnel"]),
     lien: lienWeb.optional(),
     logo: image().optional(),
+    logoExterne: facultatif(lienWeb),
+    description: facultatif(z.string()),
     ordre: z.number().default(10),
   }),
 });

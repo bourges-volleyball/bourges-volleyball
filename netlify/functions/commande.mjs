@@ -11,6 +11,8 @@
 import { catalogue, verifier, placesRestantes, store, helloasso } from "../lib/boutique.mjs";
 
 // Secret pour la verification CSRF (doit etre definit dans les variables d'environnement)
+const DESIGNATIONS = { equipement: "Équipement", adhesion: "Adhésion", stage: "Stage", tournoi: "Tournoi", buvette: "Buvette" };
+
 const CSRF_SECRET = process.env.CSRF_SECRET || 'changer-ce-secret-en-production';
 
 /** Verifie le jeton CSRF */
@@ -74,7 +76,7 @@ export default async (req) => {
     const intention = await helloasso("/checkout-intents", {
       totalAmount: v.total,
       initialAmount: v.total,
-      itemName: campagne.nom.slice(0, 250),
+      itemName: [DESIGNATIONS[campagne.categorie], campagne.nom].filter(Boolean).join(" – ").slice(0, 250),
       backUrl: `${origine}/boutique/${campagne.id}/`,
       errorUrl: `${retour}&erreur=1`,
       returnUrl: retour,

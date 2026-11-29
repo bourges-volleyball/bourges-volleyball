@@ -9,6 +9,8 @@ import sitemap from "@astrojs/sitemap";
 export default defineConfig({
   site: process.env.URL ?? "https://www.bourges-volley.fr",
   integrations: [sitemap()],
+  // Le CSP HTTP de Netlify autorise les scripts du site via leur URL.
+  vite: { build: { assetsInlineLimit: (fichier) => fichier.endsWith(".js") ? false : undefined } },
   // Pas de coloration de code (Shiki) : inutile ici, et ses styles en ligne
   // seraient bloques par la CSP ci-dessous.
   markdown: { syntaxHighlight: false },

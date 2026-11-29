@@ -1,0 +1,538 @@
+{
+  "phase": "Phase 1",
+  "releve": "2026-11-29T00:00:00.000Z",
+  "poules": {
+    "A": [
+      {
+        "rang": 1,
+        "nom": "VSD1",
+        "joues": 4,
+        "gagnes": 4,
+        "perdus": 0,
+        "points": 11
+      },
+      {
+        "rang": 2,
+        "nom": "Aubigny",
+        "joues": 4,
+        "gagnes": 3,
+        "perdus": 1,
+        "points": 9
+      },
+      {
+        "rang": 3,
+        "nom": "BVB1",
+        "joues": 3,
+        "gagnes": 2,
+        "perdus": 1,
+        "points": 7
+      },
+      {
+        "rang": 4,
+        "nom": "BVB2",
+        "joues": 4,
+        "gagnes": 2,
+        "perdus": 2,
+        "points": 6
+      },
+      {
+        "rang": 5,
+        "nom": "SAV2",
+        "joues": 3,
+        "gagnes": 1,
+        "perdus": 2,
+        "points": 3
+      },
+      {
+        "rang": 6,
+        "nom": "DUN2",
+        "joues": 3,
+        "gagnes": 0,
+        "perdus": 3,
+        "points": 0
+      },
+      {
+        "rang": 7,
+        "nom": "VSD3",
+        "joues": 3,
+        "gagnes": 0,
+        "perdus": 3,
+        "points": 0
+      }
+    ],
+    "B": [
+      {
+        "rang": 1,
+        "nom": "Nerondes",
+        "joues": 4,
+        "gagnes": 3,
+        "perdus": 1,
+        "points": 10
+      },
+      {
+        "rang": 2,
+        "nom": "SAV1",
+        "joues": 4,
+        "gagnes": 3,
+        "perdus": 1,
+        "points": 9
+      },
+      {
+        "rang": 3,
+        "nom": "DUN",
+        "joues": 4,
+        "gagnes": 3,
+        "perdus": 1,
+        "points": 8
+      },
+      {
+        "rang": 4,
+        "nom": "BVB4",
+        "joues": 4,
+        "gagnes": 2,
+        "perdus": 2,
+        "points": 6
+      },
+      {
+        "rang": 5,
+        "nom": "VSD2",
+        "joues": 4,
+        "gagnes": 2,
+        "perdus": 2,
+        "points": 6
+      },
+      {
+        "rang": 6,
+        "nom": "BVB3",
+        "joues": 4,
+        "gagnes": 1,
+        "perdus": 3,
+        "points": 4
+      },
+      {
+        "rang": 7,
+        "nom": "Henrichemont",
+        "joues": 4,
+        "gagnes": 1,
+        "perdus": 3,
+        "points": 3
+      },
+      {
+        "rang": 8,
+        "nom": "BVB5",
+        "joues": 4,
+        "gagnes": 1,
+        "perdus": 3,
+        "points": 2
+      }
+    ]
+  },
+  "matchs": [
+    {
+      "id": "dea26e3b-7a0d-4ca3-9715-fd421ee152b4-bvb2",
+      "sourceId": "dea26e3b-7a0d-4ca3-9715-fd421ee152b4",
+      "equipe": "BVB2",
+      "competition": "UFOLEP – Phase 1",
+      "date": "2026-10-13T18:30:00.000Z",
+      "domicile": false,
+      "adversaire": "VSD1",
+      "lieu": "Gymnase Cosec",
+      "scoreNous": 0,
+      "scoreEux": 3,
+      "sets": "25-15, 25-16, 25-22",
+      "forfait": false
+    },
+    {
+      "id": "435d5009-8d73-4a77-ad04-959040fc46b8-bvb4",
+      "sourceId": "435d5009-8d73-4a77-ad04-959040fc46b8",
+      "equipe": "BVB4",
+      "competition": "UFOLEP – Phase 1",
+      "date": "2026-10-14T18:00:00.000Z",
+      "domicile": false,
+      "adversaire": "Nerondes",
+      "lieu": "Gymnase Céline Dumerc",
+      "scoreNous": 0,
+      "scoreEux": 3,
+      "sets": "25-20, 25-16, 25-16",
+      "forfait": false
+    },
+    {
+      "id": "25101e4e-ae54-41cc-a997-beda7843ba65-bvb5",
+      "sourceId": "25101e4e-ae54-41cc-a997-beda7843ba65",
+      "equipe": "BVB5",
+      "competition": "UFOLEP – Phase 1",
+      "date": "2026-10-15T18:00:00.000Z",
+      "domicile": true,
+      "adversaire": "SAV1",
+      "lieu": "Gymnase Guimier",
+      "scoreNous": 0,
+      "scoreEux": 3,
+      "sets": "11-25, 12-25, 15-25",
+      "forfait": false
+    },
+    {
+      "id": "4ecbf6a7-a103-4b51-a6b2-bc7971ea4456-bvb3",
+      "sourceId": "4ecbf6a7-a103-4b51-a6b2-bc7971ea4456",
+      "equipe": "BVB3",
+      "competition": "UFOLEP – Phase 1",
+      "date": "2026-10-15T18:00:00.000Z",
+      "domicile": true,
+      "adversaire": "Henrichemont",
+      "lieu": "Gymnase Guimier",
+      "scoreNous": 0,
+      "scoreEux": 3,
+      "sets": "15-25, 36-38, 22-25",
+      "forfait": false
+    },
+    {
+      "id": "9274241b-ddd3-409f-b2a3-35fcb841315c-bvb1",
+      "sourceId": "9274241b-ddd3-409f-b2a3-35fcb841315c",
+      "equipe": "BVB1",
+      "competition": "UFOLEP – Phase 1",
+      "date": "2026-11-02T19:00:00.000Z",
+      "domicile": false,
+      "adversaire": "Aubigny",
+      "lieu": "Gymnase Yves du Manoir",
+      "scoreNous": 3,
+      "scoreEux": 0,
+      "sets": "21-25, 21-25, 23-25",
+      "forfait": false
+    },
+    {
+      "id": "de9955fc-1f31-49b1-a552-a3f727eaba90-bvb5",
+      "sourceId": "de9955fc-1f31-49b1-a552-a3f727eaba90",
+      "equipe": "BVB5",
+      "competition": "UFOLEP – Phase 1",
+      "date": "2026-11-02T19:30:00.000Z",
+      "domicile": false,
+      "adversaire": "DUN",
+      "lieu": "Complexe sportif Maurice Pinson",
+      "scoreNous": 0,
+      "scoreEux": 3,
+      "sets": "25-15, 25-8, 25-19",
+      "forfait": false
+    },
+    {
+      "id": "826ed7bc-17d0-4853-b88c-9d54db8cabac-bvb4",
+      "sourceId": "826ed7bc-17d0-4853-b88c-9d54db8cabac",
+      "equipe": "BVB4",
+      "competition": "UFOLEP – Phase 1",
+      "date": "2026-11-03T19:00:00.000Z",
+      "domicile": false,
+      "adversaire": "Henrichemont",
+      "lieu": "Centre sportif et culturel",
+      "scoreNous": 3,
+      "scoreEux": 1,
+      "sets": "25-17, 14-25, 25-27, 16-25",
+      "forfait": false
+    },
+    {
+      "id": "dcb46c35-c96a-4abf-bfd7-e8a7675e8d84-bvb2",
+      "sourceId": "dcb46c35-c96a-4abf-bfd7-e8a7675e8d84",
+      "equipe": "BVB2",
+      "competition": "UFOLEP – Phase 1",
+      "date": "2026-11-05T19:00:00.000Z",
+      "domicile": true,
+      "adversaire": "SAV2",
+      "lieu": "Gymnase Jean Guimier",
+      "scoreNous": 3,
+      "scoreEux": 1,
+      "sets": "18-25, 25-15, 30-28, 25-16",
+      "forfait": false
+    },
+    {
+      "id": "f760c836-9a94-47af-97f3-5cb9fd2f74d8-bvb3",
+      "sourceId": "f760c836-9a94-47af-97f3-5cb9fd2f74d8",
+      "equipe": "BVB3",
+      "competition": "UFOLEP – Phase 1",
+      "date": "2026-11-05T19:00:00.000Z",
+      "domicile": true,
+      "adversaire": "VSD2",
+      "lieu": "Gymnase Jean Guimier",
+      "scoreNous": 2,
+      "scoreEux": 3,
+      "sets": "25-19, 20-25, 23-25, 25-9, 14-16",
+      "forfait": false
+    },
+    {
+      "id": "61e673a0-e540-4ed4-9850-52718979707f-bvb4",
+      "sourceId": "61e673a0-e540-4ed4-9850-52718979707f",
+      "equipe": "BVB4",
+      "competition": "UFOLEP – Phase 1",
+      "date": "2026-11-17T19:30:00.000Z",
+      "domicile": false,
+      "adversaire": "VSD2",
+      "lieu": "Cosec",
+      "scoreNous": 3,
+      "scoreEux": 2,
+      "sets": "25-19, 13-25, 14-25, 25-23, 11-15",
+      "forfait": false
+    },
+    {
+      "id": "2015300d-caf4-4f80-8412-7767f6ac55d9-bvb1",
+      "sourceId": "2015300d-caf4-4f80-8412-7767f6ac55d9",
+      "equipe": "BVB1",
+      "competition": "UFOLEP – Phase 1",
+      "date": "2026-11-19T19:00:00.000Z",
+      "domicile": true,
+      "adversaire": "BVB2",
+      "lieu": "Gymnase Jean Guimier",
+      "scoreNous": 3,
+      "scoreEux": 0,
+      "sets": "25-13, 25-20, 25-20",
+      "forfait": false
+    },
+    {
+      "id": "2015300d-caf4-4f80-8412-7767f6ac55d9-bvb2",
+      "sourceId": "2015300d-caf4-4f80-8412-7767f6ac55d9",
+      "equipe": "BVB2",
+      "competition": "UFOLEP – Phase 1",
+      "date": "2026-11-19T19:00:00.000Z",
+      "domicile": false,
+      "adversaire": "BVB1",
+      "lieu": "Gymnase Jean Guimier",
+      "scoreNous": 0,
+      "scoreEux": 3,
+      "sets": "25-13, 25-20, 25-20",
+      "forfait": false
+    },
+    {
+      "id": "686aa9ab-3501-4ac4-b16d-efa194d89cda-bvb3",
+      "sourceId": "686aa9ab-3501-4ac4-b16d-efa194d89cda",
+      "equipe": "BVB3",
+      "competition": "UFOLEP – Phase 1",
+      "date": "2026-11-19T19:00:00.000Z",
+      "domicile": false,
+      "adversaire": "BVB5",
+      "lieu": "Gymnase Jean Guimier",
+      "scoreNous": 3,
+      "scoreEux": 1,
+      "sets": "8-25, 26-24, 21-25, 23-25",
+      "forfait": false
+    },
+    {
+      "id": "686aa9ab-3501-4ac4-b16d-efa194d89cda-bvb5",
+      "sourceId": "686aa9ab-3501-4ac4-b16d-efa194d89cda",
+      "equipe": "BVB5",
+      "competition": "UFOLEP – Phase 1",
+      "date": "2026-11-19T19:00:00.000Z",
+      "domicile": true,
+      "adversaire": "BVB3",
+      "lieu": "Gymnase Jean Guimier",
+      "scoreNous": 1,
+      "scoreEux": 3,
+      "sets": "8-25, 26-24, 21-25, 23-25",
+      "forfait": false
+    },
+    {
+      "id": "1d67382e-baa5-4a03-ae79-453c654a783a-bvb2",
+      "sourceId": "1d67382e-baa5-4a03-ae79-453c654a783a",
+      "equipe": "BVB2",
+      "competition": "UFOLEP – Phase 1",
+      "date": "2026-11-23T19:30:00.000Z",
+      "domicile": false,
+      "adversaire": "DUN2",
+      "lieu": "Complexe sportif Maurice Pinson",
+      "scoreNous": 3,
+      "scoreEux": 0,
+      "sets": "22-25, 22-25, 21-25",
+      "forfait": false
+    },
+    {
+      "id": "0a6a55fc-5bdf-4013-955f-4b33d3affacd-bvb1",
+      "sourceId": "0a6a55fc-5bdf-4013-955f-4b33d3affacd",
+      "equipe": "BVB1",
+      "competition": "UFOLEP – Phase 1",
+      "date": "2026-11-26T19:00:00.000Z",
+      "domicile": true,
+      "adversaire": "VSD1",
+      "lieu": "Gymnase Jean Guimier",
+      "scoreNous": 2,
+      "scoreEux": 3,
+      "sets": "25-22, 15-25, 15-25, 25-13, 6-15",
+      "forfait": false
+    },
+    {
+      "id": "f0024c2f-9f10-4a83-b608-97275bd5eb67-bvb4",
+      "sourceId": "f0024c2f-9f10-4a83-b608-97275bd5eb67",
+      "equipe": "BVB4",
+      "competition": "UFOLEP – Phase 1",
+      "date": "2026-11-26T19:00:00.000Z",
+      "domicile": true,
+      "adversaire": "BVB5",
+      "lieu": "Gymnase Jean Guimier",
+      "scoreNous": 2,
+      "scoreEux": 3,
+      "sets": "22-25, 18-25, 25-22, 27-25, 11-15",
+      "forfait": false
+    },
+    {
+      "id": "f0024c2f-9f10-4a83-b608-97275bd5eb67-bvb5",
+      "sourceId": "f0024c2f-9f10-4a83-b608-97275bd5eb67",
+      "equipe": "BVB5",
+      "competition": "UFOLEP – Phase 1",
+      "date": "2026-11-26T19:00:00.000Z",
+      "domicile": false,
+      "adversaire": "BVB4",
+      "lieu": "Gymnase Jean Guimier",
+      "scoreNous": 3,
+      "scoreEux": 2,
+      "sets": "22-25, 18-25, 25-22, 27-25, 11-15",
+      "forfait": false
+    },
+    {
+      "id": "516b0d33-4f1c-4043-87df-18ffb859fd18-bvb3",
+      "sourceId": "516b0d33-4f1c-4043-87df-18ffb859fd18",
+      "equipe": "BVB3",
+      "competition": "UFOLEP – Phase 1",
+      "date": "2026-11-26T20:00:00.000Z",
+      "domicile": false,
+      "adversaire": "SAV1",
+      "lieu": "Albert Camus",
+      "scoreNous": 0,
+      "scoreEux": 3,
+      "sets": "25-16, 25-10, 25-13",
+      "forfait": false
+    },
+    {
+      "id": "7e547100-dec6-4c2d-b26a-9906e5826004-bvb3",
+      "sourceId": "7e547100-dec6-4c2d-b26a-9906e5826004",
+      "equipe": "BVB3",
+      "competition": "UFOLEP – Phase 1",
+      "date": "2026-11-30T19:30:00.000Z",
+      "domicile": false,
+      "adversaire": "DUN",
+      "lieu": "Complexe sportif Maurice Pinson"
+    },
+    {
+      "id": "367c8ceb-b738-45e8-8433-8135567e97a0-bvb5",
+      "sourceId": "367c8ceb-b738-45e8-8433-8135567e97a0",
+      "equipe": "BVB5",
+      "competition": "UFOLEP – Phase 1",
+      "date": "2026-12-01T19:00:00.000Z",
+      "domicile": false,
+      "adversaire": "Henrichemont",
+      "lieu": "Centre sportif et culturel"
+    },
+    {
+      "id": "e0bb8729-e1b3-489c-a860-7b47b5ac926a-bvb2",
+      "sourceId": "e0bb8729-e1b3-489c-a860-7b47b5ac926a",
+      "equipe": "BVB2",
+      "competition": "UFOLEP – Phase 1",
+      "date": "2026-12-01T19:30:00.000Z",
+      "domicile": false,
+      "adversaire": "VSD3",
+      "lieu": "Cosec"
+    },
+    {
+      "id": "33ac09ce-0b5b-4b32-9d1d-8b2a8218e910-bvb1",
+      "sourceId": "33ac09ce-0b5b-4b32-9d1d-8b2a8218e910",
+      "equipe": "BVB1",
+      "competition": "UFOLEP – Phase 1",
+      "date": "2026-12-03T19:00:00.000Z",
+      "domicile": true,
+      "adversaire": "DUN2",
+      "lieu": "Gymnase Jean Guimier"
+    },
+    {
+      "id": "af724cbe-0e5a-4e2c-a472-d2fea4e5c4f0-bvb4",
+      "sourceId": "af724cbe-0e5a-4e2c-a472-d2fea4e5c4f0",
+      "equipe": "BVB4",
+      "competition": "UFOLEP – Phase 1",
+      "date": "2026-12-03T19:00:00.000Z",
+      "domicile": true,
+      "adversaire": "SAV1",
+      "lieu": "Gymnase Jean Guimier"
+    },
+    {
+      "id": "8ddbde9e-6b1c-4e21-acca-1dac4260706e-bvb5",
+      "sourceId": "8ddbde9e-6b1c-4e21-acca-1dac4260706e",
+      "equipe": "BVB5",
+      "competition": "UFOLEP – Phase 1",
+      "date": "2026-12-15T19:30:00.000Z",
+      "domicile": false,
+      "adversaire": "VSD2",
+      "lieu": "Cosec"
+    },
+    {
+      "id": "37ee0f30-4c77-470f-8928-531ec6b09c11-bvb3",
+      "sourceId": "37ee0f30-4c77-470f-8928-531ec6b09c11",
+      "equipe": "BVB3",
+      "competition": "UFOLEP – Phase 1",
+      "date": "2026-12-16T19:00:00.000Z",
+      "domicile": false,
+      "adversaire": "Nerondes",
+      "lieu": "Complexe Sportif Celine Dumerc"
+    },
+    {
+      "id": "e266d279-5e85-41da-a348-e1458de0dab2-bvb4",
+      "sourceId": "e266d279-5e85-41da-a348-e1458de0dab2",
+      "equipe": "BVB4",
+      "competition": "UFOLEP – Phase 1",
+      "date": "2026-12-17T19:00:00.000Z",
+      "domicile": true,
+      "adversaire": "DUN",
+      "lieu": "Gymnase Jean Guimier"
+    },
+    {
+      "id": "bcc4b35b-3e52-4d8f-8182-faa81f169df2-bvb1",
+      "sourceId": "bcc4b35b-3e52-4d8f-8182-faa81f169df2",
+      "equipe": "BVB1",
+      "competition": "UFOLEP – Phase 1",
+      "date": "2026-12-17T20:00:00.000Z",
+      "domicile": false,
+      "adversaire": "SAV2",
+      "lieu": "Gymnase Albert Camus"
+    },
+    {
+      "id": "bfc9b6c9-dd09-423f-a276-9564d9a93b43-bvb2",
+      "sourceId": "bfc9b6c9-dd09-423f-a276-9564d9a93b43",
+      "equipe": "BVB2",
+      "competition": "UFOLEP – Phase 1",
+      "date": "2027-01-04T19:00:00.000Z",
+      "domicile": false,
+      "adversaire": "Aubigny",
+      "lieu": "Gymnase Yves du Manoir"
+    },
+    {
+      "id": "3ff2a24d-0943-4ace-b949-8a6ec8e0cf0a-bvb1",
+      "sourceId": "3ff2a24d-0943-4ace-b949-8a6ec8e0cf0a",
+      "equipe": "BVB1",
+      "competition": "UFOLEP – Phase 1",
+      "date": "2027-01-06T19:00:00.000Z",
+      "domicile": false,
+      "adversaire": "VSD3",
+      "lieu": "Cosec"
+    },
+    {
+      "id": "5b39856d-c4e0-4b32-95eb-c617c84d9baa-bvb3",
+      "sourceId": "5b39856d-c4e0-4b32-95eb-c617c84d9baa",
+      "equipe": "BVB3",
+      "competition": "UFOLEP – Phase 1",
+      "date": "2027-01-07T19:00:00.000Z",
+      "domicile": true,
+      "adversaire": "BVB4",
+      "lieu": "Gymnase Jean Guimier"
+    },
+    {
+      "id": "5b39856d-c4e0-4b32-95eb-c617c84d9baa-bvb4",
+      "sourceId": "5b39856d-c4e0-4b32-95eb-c617c84d9baa",
+      "equipe": "BVB4",
+      "competition": "UFOLEP – Phase 1",
+      "date": "2027-01-07T19:00:00.000Z",
+      "domicile": false,
+      "adversaire": "BVB3",
+      "lieu": "Gymnase Jean Guimier"
+    },
+    {
+      "id": "7b2d9210-58a2-49d9-ad5e-a88568e1cc73-bvb5",
+      "sourceId": "7b2d9210-58a2-49d9-ad5e-a88568e1cc73",
+      "equipe": "BVB5",
+      "competition": "UFOLEP – Phase 1",
+      "date": "2027-01-07T19:00:00.000Z",
+      "domicile": true,
+      "adversaire": "Nerondes",
+      "lieu": "Gymnase Jean Guimier"
+    }
+  ]
+}

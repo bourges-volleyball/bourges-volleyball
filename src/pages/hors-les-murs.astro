@@ -1,0 +1,34 @@
+---
+import Base from "../layouts/Base.astro";
+
+const interventions = [
+  { titre: "En milieu scolaire", texte: "Nos éducateurs initient les élèves des écoles et collèges de l’agglomération au volley-ball. Pendant les cycles sportifs et les journées de découverte, les jeunes apprennent à jouer ensemble, à respecter les règles et à coopérer." },
+  { titre: "En milieu hospitalier", texte: "Les séances de volley assis offrent aux patients un moment de jeu collectif. Les exercices sont adaptés aux capacités des participants et préparés avec l’établissement." },
+  { titre: "En EHPAD", texte: "Les résidents jouent assis ou debout selon leurs possibilités. Les ateliers associent motricité douce, coordination et plaisir de jouer ensemble." },
+];
+---
+
+<Base titre="Hors les murs" description="Les interventions du Bourges Volley en milieu scolaire, à l’hôpital et en EHPAD.">
+  <section class="page-head wrap">
+    <h1>Le Bourges Volley hors les murs</h1>
+    <p>Le sport au service du lien social. Nos éducateurs diplômés et nos bénévoles vont à la rencontre des publics du territoire berrichon, y compris ceux qui ont peu accès à la pratique sportive.</p>
+  </section>
+  <section class="section wrap interventions" aria-label="Nos interventions">
+    {interventions.map(({ titre, texte }) => (
+      <article><h2>{titre}</h2><p>{texte}</p></article>
+    ))}
+  </section>
+  <section class="section wrap appel">
+    <h2>Organiser une intervention</h2>
+    <p>Vous représentez un établissement scolaire, de santé ou médico-social ? Nous préparons avec vous une séance ponctuelle ou un cycle adapté à votre public, à vos locaux et à vos horaires.</p>
+    <a class="btn" href="/contact/?sujet=hors-les-murs"><span>Échanger sur une intervention</span></a>
+  </section>
+</Base>
+
+<style>
+  .interventions { display: grid; gap: 1rem; }
+  .interventions article { padding: 1.4rem; background: var(--noir-2); border: 1px solid var(--hair); }
+  .interventions h2 { font-size: 1.7rem; }
+  .interventions p, .appel p { color: var(--fg-2); max-width: 65ch; }
+  @media (min-width: 820px) { .interventions { grid-template-columns: repeat(3, 1fr); } }
+</style>

@@ -19,8 +19,5 @@ articles:
   - nom: "M15 filles et garçons (FFVolley et Ufolep)"
     description: "Nés en 2012 ou 2013"
     prix: 115
-  - nom: "M13 filles et garçons (FFVolley et Ufolep)"
-    description: "Nés en 2014 ou 2015"
-    prix: 115
 ordre: 2
 ---

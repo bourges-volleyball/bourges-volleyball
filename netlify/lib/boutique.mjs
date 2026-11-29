@@ -323,6 +323,10 @@ export async function confirmer(cle, site) {
     c.statut = "payée";
     c.payeeLe = new Date().toISOString();
     c.commandeHelloAsso = intention.order.id;
+    if (c.categorie === "don") {
+      const payeur = intention.order.payer;
+      if (payeur) c.payeur = { prenom: payeur.firstName, nom: payeur.lastName, email: payeur.email };
+    }
     await s.setJSON(cle, c);
     // Une seule fois : la commande est desormais « payée », confirmer() s'arrete plus haut
     await alerter(c, site).catch((e) => console.error(e));

@@ -5,12 +5,14 @@ import Portes from "../components/Portes.astro";
 import BandeMatch from "../components/BandeMatch.astro";
 import BandePartenaires from "../components/BandePartenaires.astro";
 import { Image } from "astro:assets";
-import { matchs, actus, partenaires, agenda, albums, dateLongue, heure, FUSEAU } from "../lib/donnees";
+import { prochainsRendezVous } from "../lib/prochains-rendezvous";
+import { matchs, actus, partenaires, agenda, albums, dateLongue, heure, FUSEAU, rencontresUniques } from "../lib/donnees";
 
-const { aVenir, joues } = await matchs();
+const { joues } = await matchs();
 const dernieresActus = await actus(3);
 const groupes = await partenaires();
-const rendezvous = await agenda(10);
+const rendezvous = await agenda();
+const visibles = prochainsRendezVous(rendezvous.map((r) => ({ fin: r.jusqua.getTime(), equipes: r.equipes })), Date.now());
 
 /* Dernier album de la galerie : une grande photo et quelques petites. 5 ou 3
    photos selon ce que l'album contient, pour que la mosaique tombe juste. */
@@ -24,33 +26,42 @@ const mosaique = album?.data.photos.slice(0, nbPhotos >= 5 ? 5 : nbPhotos >= 3 ?
 
 
   <Portes />
-  <BandeMatch aVenir={aVenir.slice(0, 15)} resultats={joues.slice(0, 3)} />
 
-  {
-    rendezvous.length > 0 && (
-      <section class="section wrap" id="agenda">
-        <div class="section-head">
-          <h2>Prochains rendez-vous</h2>
-          <a class="lien" href="/agenda/">Tout l&rsquo;agenda</a>
-        </div>
-        <ol class="rdv" data-max="4">
-          {rendezvous.map((r) => (
-            <li data-jusqua={r.jusqua.toISOString()}>
-              <span class="rdv-date">
-                <b>{dateLongue(r.date)}</b>
-                {r.avecHeure && !r.dateFin && <span class="mono">{heure(r.date)}</span>}
-              </span>
-              <span class="rdv-titre">
-                {r.titre}
-                <span class="rdv-cat">{r.categorie}</span>
-              </span>
-              {r.lieu && <span class="rdv-lieu">{r.lieu}</span>}
-            </li>
-          ))}
-        </ol>
-      </section>
-    )
-  }
+  <section class="section wrap" id="agenda">
+    <div class="section-head">
+      <h2>À venir au BVB</h2>
+      <div class="rdv-liens">
+        <a class="lien" href="/matchs/">Tous les matchs</a>
+        <a class="lien" href="/agenda/">Agenda du club</a>
+      </div>
+    </div>
+    <p id="rdv-vide" hidden={visibles.some(Boolean)}>Les prochains rendez-vous seront affichés ici.</p>
+    <ol class="rdv" id="rdv-accueil">
+      {rendezvous.map((r, i) => (
+        <li data-rdv-fin={r.jusqua.getTime()} data-equipes={JSON.stringify(r.equipes)} hidden={!visibles[i]}>
+          <span class="rdv-date">
+            <b>{dateLongue(r.date)}</b>
+            {r.avecHeure && !r.dateFin && <span class="mono">{heure(r.date)}</span>}
+          </span>
+          <span class="rdv-titre">
+            {r.titre}
+            <span class="rdv-cat">{r.libelle}</span>
+            {r.domicile && <span class="rdv-domicile">À domicile</span>}
+          </span>
+          {r.lieu && <span class="rdv-lieu">{r.lieu}</span>}
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="section wrap hors-murs">
+    <h2>Le Bourges Volley hors les murs</h2>
+    <p>Des animations volley en milieu scolaire, en EHPAD et à l’hôpital.</p>
+    <a class="btn ghost" href="/hors-les-murs/"><span>Découvrir nos interventions</span></a>
+  </section>
+
+  <BandeMatch resultats={rencontresUniques(joues).slice(0, 3)} />
+
 
   {
     album && (
@@ -86,7 +97,31 @@ const mosaique = album?.data.photos.slice(0, nbPhotos >= 5 ? 5 : nbPhotos >= 3 ?
   <BandePartenaires groupes={groupes} />
 </Base>
 
+<script>
+  import { prochainsRendezVous } from "../lib/prochains-rendezvous";
+
+  const lignes = [...document.querySelectorAll<HTMLElement>("#rdv-accueil > li")];
+  const vide = document.querySelector<HTMLElement>("#rdv-vide");
+  const calendrier = lignes.map((ligne) => ({
+    fin: Number(ligne.dataset.rdvFin),
+    equipes: JSON.parse(ligne.dataset.equipes ?? "[]"),
+  }));
+
+  const actualiser = () => {
+    const visibles = prochainsRendezVous(calendrier, Date.now());
+    lignes.forEach((ligne, index) => { ligne.hidden = !visibles[index]; });
+    if (vide) vide.hidden = visibles.some(Boolean);
+  };
+  actualiser();
+  window.setInterval(actualiser, 60_000);
+</script>
+
 <style>
+  .rdv li[hidden] { display: none; }
+  .rdv-liens { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; }
+  .rdv-domicile { display: block; color: var(--signal); font-size: 0.9rem; font-weight: 600; }
+  .hors-murs { border-top: 1px solid var(--hair); }
+  .hors-murs p { color: var(--fg-2); }
   /* Dernieres photos : mobile, la grande en haut et les petites deux par deux ;
      a partir de 760 px, la grande a gauche sur deux rangees. */
   .album { display: grid; gap: 1rem; text-decoration: none; }

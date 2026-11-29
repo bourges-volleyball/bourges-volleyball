@@ -4,25 +4,13 @@
                                dans son espace, Integrations et API).
    Dans les deux cas, on redemande a HelloAsso : rien de ce qui arrive ici
    ne suffit a marquer une commande payee.
-   
-   SECURITE :
-   - Verification CSRF pour les requetes POST (notifications)
-   - Validation stricte des parametres
+
    */
 
 import { confirmer, cleValide } from "../lib/boutique.mjs";
 
-// Secret pour la verification CSRF (doit correspondre a celui de commande.mjs)
-const CSRF_SECRET = process.env.CSRF_SECRET || 'changer-ce-secret-en-production';
-
-/** Verifie le jeton CSRF */
-function verifierCSRF(jeton) {
-  if (!jeton) return false;
-  return jeton === CSRF_SECRET;
-}
-
-
 export default async (req, context) => {
+  if (req.method !== "GET" && req.method !== "POST") return new Response(null, { status: 405 });
   let campagne, commande;
   
   // Verification du Content-Type pour POST
@@ -32,15 +20,9 @@ export default async (req, context) => {
       return new Response(null, { status: 415 });
     }
     
-    // Verification CSRF pour les notifications
-    const csrfToken = req.headers.get("x-csrf-token");
-    if (!verifierCSRF(csrfToken)) {
-      console.warn("Notification HelloAsso refusee : jeton CSRF invalide");
-      return new Response(null, { status: 403 });
-    }
-    
     const n = await req.json().catch(() => null);
-    ({ campagne, commande } = n?.metadata ?? {});
+    if (!["Order", "Payment"].includes(n?.eventType)) return new Response(null, { status: 200 });
+    ({ campagne, commande } = n.metadata ?? {});
     // HelloAsso notifie aussi ses propres formulaires : rien a faire pour eux
     if (!commande) return new Response(null, { status: 200 });
   } else {
@@ -52,6 +34,7 @@ export default async (req, context) => {
   const cle = `${campagne}/${commande}`;
   if (!cleValide(cle)) return Response.json({ statut: "inconnue" }, { status: 404 });
   const c = await confirmer(cle, context?.site?.url ?? new URL(req.url).origin);
+  if (req.method === "POST") return new Response(null, { status: 200 });
   if (!c) return Response.json({ statut: "inconnue" }, { status: 404 });
 
   /* Ni le nom ni l'adresse du payeur : seulement de quoi afficher le

@@ -1,0 +1,61 @@
+---
+import Base from "../layouts/Base.astro";
+---
+
+<Base titre="Nous soutenir" description="Faites un don au Bourges Volley-Ball pour soutenir la formation des jeunes et les équipements.">
+  <section class="page-head wrap">
+    <h1>Nous soutenir</h1>
+    <p>Votre don aide le Bourges Volley-Ball à financer le matériel, la formation des jeunes et la vie sportive du club.</p>
+  </section>
+  <section class="section wrap soutien">
+    <form data-don>
+      <h2>Faire un don</h2>
+      <label for="montant">Montant du don en euros</label>
+      <input id="montant" name="montant" type="number" min="1" max="21474836.47" step="0.01" inputmode="decimal" required />
+      <p>Vous serez redirigé vers HelloAsso pour le règlement. HelloAsso propose une contribution volontaire à son fonctionnement.</p>
+      <button class="btn" type="submit"><span>Payer avec HelloAsso</span></button>
+      <p data-etat role="status"></p>
+      <noscript><p>Activez JavaScript pour poursuivre vers HelloAsso.</p></noscript>
+    </form>
+    <div>
+      <h2>Soutenir le club en tant qu’entreprise</h2>
+      <p><a href="/partenaires/#devenir-partenaire">Devenir partenaire</a></p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>("[data-don]")!;
+  const montant = form.querySelector<HTMLInputElement>("#montant")!;
+  const bouton = form.querySelector<HTMLButtonElement>("button")!;
+  const etat = form.querySelector<HTMLElement>("[data-etat]")!;
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    bouton.disabled = true;
+    etat.textContent = "Ouverture du paiement HelloAsso…";
+    try {
+      const r = await fetch("/.netlify/functions/don", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ montant: Math.round(montant.valueAsNumber * 100) }),
+      });
+      const resultat = await r.json();
+      if (!r.ok || !resultat.url) throw new Error(resultat.erreur || "Paiement indisponible.");
+      location.assign(resultat.url);
+    } catch (e) {
+      etat.textContent = e instanceof Error ? e.message : "Le paiement est momentanément indisponible.";
+      bouton.disabled = false;
+    }
+  });
+  window.addEventListener("pageshow", () => { bouton.disabled = false; etat.textContent = ""; });
+</script>
+
+<style>
+  .soutien { display: grid; gap: 2rem; align-items: start; }
+  form { display: grid; gap: 0.75rem; justify-items: start; padding: clamp(1.2rem, 4vw, 2rem); background: var(--noir-2); border: 1px solid var(--hair); }
+  form p { margin: 0; color: var(--fg-2); }
+  form p:empty { display: none; }
+  input { width: min(100%, 13rem); padding: 0.6rem; font: inherit; color: var(--fg); background: var(--noir); border: 1px solid var(--hair); }
+  @media (min-width: 760px) { .soutien { grid-template-columns: 2fr 1fr; } }
+</style>

@@ -271,6 +271,7 @@ collections:
           widget: "string",
           hint: "Exemple : Prénationale, Régionale, Championnat départemental.",
         }
+      - { name: "federation", label: "Fédération", widget: "select", options: ["FFVolley", "UFOLEP"], default: "FFVolley" }
       - name: "creneaux"
         label: "Créneaux d'entraînement"
         label_singular: "créneau"
@@ -281,6 +282,7 @@ collections:
           - { name: "jour", label: "Jour", widget: "select", options: ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"] }
           - { name: "horaire", label: "Horaire", widget: "string", hint: "Par exemple : 20h00 – 22h00. Le planning range les créneaux d'un jour selon l'heure de début." }
           - { name: "gymnase", label: "Gymnase ce jour-là", widget: "string", required: false, hint: "Seulement s'il n'est pas celui de l'équipe, indiqué plus bas." }
+          - { name: "partageFFVolley", label: "Créneau commun FFVolley et UFOLEP", widget: "boolean", default: false, required: false }
       - { name: "gymnase", label: "Gymnase", widget: "string" }
       - { name: "coach", label: "Encadrement", widget: "string", required: false }
       - {
@@ -409,6 +411,8 @@ collections:
           required: false,
           hint: "Logo sur fond blanc ou transparent.",
         }
+      - { name: "logoExterne", label: "URL du logo (si aucun fichier)", widget: "string", required: false, pattern: ["^https?://", "L’adresse doit commencer par https://"] }
+      - { name: "description", label: "Présentation du partenaire", widget: "text", required: false }
       - {
           name: "lien",
           label: "Site web",

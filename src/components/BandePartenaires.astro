@@ -9,8 +9,9 @@ interface Props {
     institutionnel: CollectionEntry<"partenaires">[];
   };
   titre?: string;
+  detail?: boolean;
 }
-const { groupes, titre = "Partenaires" } = Astro.props;
+const { groupes, titre = "Partenaires", detail = false } = Astro.props;
 
 const niveaux = [
   { cle: "principal", libelle: "Partenaire principal", liste: groupes.principal },
@@ -23,7 +24,7 @@ const niveaux = [
   <div class="wrap">
     <div class="section-head">
       <h2>{titre}</h2>
-      <a class="lien" href="/partenaires/">Devenir partenaire</a>
+      <a class="lien" href={detail ? "#devenir-partenaire" : "/partenaires/"}>{detail ? "Devenir partenaire" : "Voir nos partenaires"}</a>
     </div>
 
     {
@@ -49,8 +50,11 @@ const niveaux = [
               <h3>{n.libelle}</h3>
               <div class:list={["tier-row", n.cle === "principal" ? "main" : "four"]}>
                 {n.liste.map((p) => {
+                  const avecLogo = Boolean(p.data.logo || p.data.logoExterne);
                   const contenu = p.data.logo ? (
-                    <Image src={p.data.logo} alt={p.data.nom} height={110} densities={[1, 2]} />
+                    <Image src={p.data.logo} alt={p.data.nom} height={144} densities={[1, 2]} />
+                  ) : p.data.logoExterne ? (
+                    <img src={p.data.logoExterne} alt={p.data.nom} width="276" height="150" loading="lazy" referrerpolicy="no-referrer" />
                   ) : (
                     p.data.nom
                   );
@@ -59,9 +63,17 @@ const niveaux = [
                      le site du club. La mention entre parenthèses n'est lue
                      que par les lecteurs d'ecran, qui sans cela n'annoncent
                      pas le changement de fenetre. */
+                  if (detail) return (
+                    <article class="fiche">
+                      {avecLogo && <div class="plogo avec-logo">{contenu}</div>}
+                      <h4>{p.data.nom}</h4>
+                      {p.data.description && <p>{p.data.description}</p>}
+                      {p.data.lien && <a class="lien" href={p.data.lien}>Visiter le site<span class="hors-ecran"> de {p.data.nom}</span></a>}
+                    </article>
+                  );
                   return p.data.lien ? (
                     <a
-                      class="plogo"
+                      class:list={["plogo", { "avec-logo": avecLogo }]}
                       href={p.data.lien}
                       target="_blank"
                       rel="noopener"
@@ -71,7 +83,7 @@ const niveaux = [
                       <span class="hors-ecran"> (nouvelle fenêtre)</span>
                     </a>
                   ) : (
-                    <div class="plogo">{contenu}</div>
+                    <div class:list={["plogo", { "avec-logo": avecLogo }]}>{contenu}</div>
                   );
                 })}
               </div>
@@ -83,6 +95,10 @@ const niveaux = [
 </section>
 
 <style>
+  .fiche { padding: 1rem; background: var(--noir-2); border: 1px solid var(--hair); }
+  .fiche .plogo { margin-bottom: 0.75rem; }
+  .fiche h4 { font-size: 1.35rem; }
+  .fiche p { color: var(--fg-2); }
   /* Même charte que le reste du site : fond sombre, pas de bande claire. */
   .partenaires {
     border-top: 1px solid var(--hair);
@@ -162,26 +178,16 @@ const niveaux = [
     min-height: 92px;
     transition: background 0.12s;
   }
-  /* Les logos d'entreprises sont dessinés pour du fond blanc. Plutôt qu'une
-     bande claire, on les ramène tous en blanc plein : la paroi de sponsors
-     devient homogène. Les vraies couleurs reviennent au survol. */
+  .plogo.avec-logo { background: #fff; min-height: 112px; padding: 0.75rem; }
   .plogo img {
-    max-height: 64px;
-    width: auto;
+    display: block;
+    width: 100%;
+    height: 78px;
+    max-width: 190px;
     object-fit: contain;
-    filter: brightness(0) invert(1);
-    opacity: 0.75;
-    transition:
-      filter 0.15s,
-      opacity 0.15s;
   }
-  .plogo:hover img {
-    filter: none;
-    opacity: 1;
-  }
-  a.plogo:hover {
-    background: var(--noir-3);
-  }
+  a.plogo:not(.avec-logo):hover { background: var(--noir-3); }
+  a.plogo.avec-logo:hover, a.plogo.avec-logo:focus-visible { box-shadow: inset 0 0 0 2px var(--signal); }
   /* Un partenaire cliquable doit se voir comme tel */
   a.plogo:hover,
   a.plogo:focus-visible {
@@ -201,7 +207,7 @@ const niveaux = [
     font-weight: 800;
   }
   .tier-row.main .plogo img {
-    max-height: 110px;
-    opacity: 0.9;
+    height: 110px;
+    max-width: 270px;
   }
 </style>

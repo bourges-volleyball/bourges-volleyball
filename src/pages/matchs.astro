@@ -1,6 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
-import { matchs, classements, bilan, parSemaine, dateLongue, heure, gagne, finDuMatch, FUSEAU } from "../lib/donnees";
+import ufolep from "../data/ufolep.json";
+import { matchs, classements, bilan, parSemaine, dateLongue, heure, gagne, finDuMatch, FUSEAU, nomClubMatch, rencontresUniques } from "../lib/donnees";
 
 const { joues, aVenir } = await matchs();
 const maintenant = Date.now();
@@ -8,7 +9,7 @@ const maintenant = Date.now();
 /* En haut, la prochaine semaine de matchs, toutes equipes confondues. On en
    prepare deux : si la premiere se termine avant la reconstruction du lundi,
    le navigateur la masque (data-jusqua) et la CSS montre la suivante. */
-const semaines = parSemaine(aVenir.filter((m) => finDuMatch(m.data.date).getTime() > maintenant)).slice(0, 2);
+const semaines = parSemaine(rencontresUniques(aVenir).filter((m) => finDuMatch(m.data.date).getTime() > maintenant)).slice(0, 2);
 
 /** « samedi 7 et dimanche 8 novembre » */
 function jours(liste: { data: { date: Date } }[]) {
@@ -23,38 +24,49 @@ const court = (d: Date) => d.toLocaleDateString("fr-FR", { weekday: "short", day
 type Match = (typeof joues)[number];
 /** Equipes et score dans l'ordre de la feuille de match : celle qui recoit d'abord. */
 const affiche = (m: Match) => ({
-  recoit: m.data.domicile ? "Bourges VB" : m.data.adversaire,
-  visite: m.data.domicile ? m.data.adversaire : "Bourges VB",
+  recoit: m.data.domicile ? nomClubMatch(m) : m.data.adversaire,
+  visite: m.data.domicile ? m.data.adversaire : nomClubMatch(m),
   score: m.data.domicile ? `${m.data.scoreNous} – ${m.data.scoreEux}` : `${m.data.scoreEux} – ${m.data.scoreNous}`,
 });
 
-/* Une fiche par equipe : les equipes FFVolley dans l'ordre des poules
-   (scripts/ffvb.mjs), puis celles saisies a la main (Ufolep, amicaux). */
-const ordre = Object.keys(classements);
-const place = (e: string) => (ordre.includes(e) ? ordre.indexOf(e) : ordre.length);
-const fiches = [...new Set([...aVenir, ...joues].map((m) => m.data.equipe))]
-  .sort((a, b) => place(a) - place(b) || a.localeCompare(b))
-  .map((nom) => {
-    const resultats = joues.filter((m) => m.data.equipe === nom);
-    const calendrier = aVenir.filter((m) => m.data.equipe === nom);
-    const table = classements[nom] ?? [];
-    return {
-      nom,
-      id: "equipe-" + nom.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-"),
-      competition: (calendrier[0] ?? resultats[0]).data.competition,
-      resultats,
-      calendrier,
-      table,
-      nous: table.find((l) => l.nous),
-      bilan: bilan(resultats),
-    };
-  });
+const equipesUfolep = Object.entries(ufolep.poules).flatMap(([poule, table]) =>
+  table.filter((ligne) => /^BVB\d+$/i.test(ligne.nom)).map((ligne) => ({ code: ligne.nom, poule, table })),
+).sort((a, b) => a.code.localeCompare(b.code, "fr", { numeric: true }));
+const ufolepParNom = new Map(equipesUfolep.map((e) => [e.code, e]));
+const recopiesLe = new Date(ufolep.releve).toLocaleDateString("fr-FR", { dateStyle: "long", timeZone: "UTC" });
+
+const nomEquipe = (m: Match) => {
+  const code = m.data.equipe.match(/\bBVB\s*(\d+)\b/i);
+  const ufo = code && ufolepParNom.get("BVB" + code[1]);
+  return ufo ? "UFOLEP " + ufo.code : m.data.equipe;
+};
+
+const baseFfvolley = Object.keys(classements);
+const noms = [...baseFfvolley, ...equipesUfolep.map((e) => "UFOLEP " + e.code)];
+const matchsParEquipe = [...aVenir, ...joues].map(nomEquipe);
+const fiches = [...new Set([...noms, ...matchsParEquipe])].map((nom) => {
+  const ufo = nom.startsWith("UFOLEP ") ? ufolepParNom.get(nom.slice(7)) : undefined;
+  const resultats = joues.filter((m) => nomEquipe(m) === nom);
+  const calendrier = aVenir.filter((m) => nomEquipe(m) === nom);
+  const table = ufo ? ufo.table.map((ligne) => ({ ...ligne, nous: ligne.nom === ufo.code })) : classements[nom] ?? [];
+  return {
+    nom,
+    id: "equipe-" + nom.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-"),
+    competition: ufo ? "Championnats UFOLEP seniors · " + ufolep.phase + " · Poule " + ufo.poule : (calendrier[0] ?? resultats[0])?.data.competition ?? "FFVolley",
+    ufo,
+    resultats,
+    calendrier,
+    table,
+    nous: table.find((l) => l.nous),
+    bilan: bilan(resultats),
+  };
+});
 const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? "s" : ""}`;
 ---
 
 <Base
   titre="Matchs et résultats"
-  description="Calendrier, résultats et classements des équipes du Bourges Volley-Ball : prénationale masculine, régionale féminine et jeunes."
+  description="Calendrier, résultats et classements des équipes du Bourges Volley-Ball : compétitions FFVolley et UFOLEP."
 >
   <section class="page-head wrap">
     <p class="eyebrow">Saison en cours</p>
@@ -102,7 +114,7 @@ const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? "s" : ""}`;
     )
   }
 
-  <section class="section wrap">
+  <section class="section wrap" id="par-equipe">
     <div class="section-head"><h2>Par équipe</h2></div>
 
     {/* Affiche par le script : sans lui, toutes les fiches restent visibles */}
@@ -139,7 +151,7 @@ const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? "s" : ""}`;
           <div>
             <h4 class="eyebrow">Résultats</h4>
             {f.resultats.length === 0 ? (
-              <p class="vide">Pas encore de match joué.</p>
+              <p class="vide">{f.ufo ? "Aucun résultat saisi sur le site du club." : "Pas encore de match joué."}</p>
             ) : (
               <ol class="scores">
                 {f.resultats.map((m) => {
@@ -168,6 +180,7 @@ const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? "s" : ""}`;
           {f.table.length > 0 && (
             <div>
               <h4 class="eyebrow">Classement</h4>
+              {f.ufo && <p class="vide">Relevé du {recopiesLe}</p>}
               <table class="classement">
                 <thead>
                   <tr>
@@ -196,9 +209,10 @@ const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? "s" : ""}`;
           )}
         </div>
 
-        {f.calendrier.length > 0 && (
+        {(f.calendrier.length > 0 || f.ufo) && (
           <details class="calendrier">
-            <summary>La suite du calendrier</summary>
+            <summary>Calendrier</summary>
+            {f.ufo && f.calendrier.length === 0 && <p class="vide">Aucun match à venir saisi sur le site du club.</p>}
             <ol>
               {f.calendrier.map((m) => {
                 const a = affiche(m);
@@ -260,6 +274,7 @@ const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? "s" : ""}`;
   .dom .etat, .etat.dom { background: var(--signal); border-color: var(--signal); color: var(--sur-signal); }
 
   /* Onglets d'equipe : l'oblique des boutons du site */
+  #par-equipe { scroll-margin-top: 5rem; }
   .onglets { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1.75rem; }
   .onglets button {
     transform: skewX(-10deg); cursor: pointer; min-height: 44px;

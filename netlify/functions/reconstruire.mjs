@@ -10,13 +10,19 @@
    BUILD_HOOK_URL : Netlify, Site configuration > Build & deploy > Build hooks. */
 
 import { aRepublier } from "../lib/ffvb.mjs";
+import { aRepublierUfolep } from "../lib/ufolep.mjs";
+import ufolep from "../../src/data/ufolep.json" with { type: "json" };
 
 export default async (req, context) => {
   if (!process.env.BUILD_HOOK_URL) return console.log("BUILD_HOOK_URL absente : pas de reconstruction");
   const site = context?.site?.url ?? process.env.URL;
   // Dans le doute (site injoignable...), on republie : c'est l'ancien comportement
-  const raison = await aRepublier(site).catch((e) => `verification impossible (${e.message})`);
-  if (!raison) return console.log("FFVolley : rien de neuf depuis la derniere publication, pas de reconstruction");
+  const raisons = (await Promise.all([
+    aRepublier(site).catch((e) => "FFVolley : vérification impossible (" + e.message + ")"),
+    aRepublierUfolep(site, ufolep).catch((e) => { console.warn("UFOLEP : " + e.message); return null; }),
+  ])).filter(Boolean);
+  if (!raisons.length) return console.log("FFVolley et UFOLEP : aucune modification à publier");
+  const raison = raisons.join(" ; ");
   const r = await fetch(process.env.BUILD_HOOK_URL, { method: "POST" });
   console.log(`Reconstruction demandee, ${raison} : ${r.status}`);
 };

@@ -5,7 +5,7 @@ chiffres:
   - valeur: "162"
     legende: "licenciés en 2021-2022"
   - valeur: "60+"
-    legende: "jeunes de M13 à M18"
+    legende: "jeunes M15 et M18"
   - valeur: "2"
     legende: "fédérations : FFVolley et Ufolep"
   - valeur: "2007"
@@ -37,7 +37,7 @@ histoire:
     texte: "L’équipe de Régionale 1 seniors masculins monte en prénationale cette saison. Les filles, elles, retrouvent la Régionale 1."
   - date: "Aujourd’hui"
     titre: "Du volley pour tous"
-    texte: "Seniors masculins en prénationale, seniors féminines en régionale, jeunes de M13 à M18 filles et garçons, et une section loisir Ufolep mixte. Depuis la rentrée 2026, le club propose aussi du fit et du soft volley, pour pratiquer en douceur."
+    texte: "Seniors masculins en prénationale, seniors féminines en régionale, jeunes M15 et M18 filles et garçons, et une section loisir Ufolep mixte. Depuis la rentrée 2026, le club propose aussi du fit et du soft volley, pour pratiquer en douceur."
 palmares:
   - annee: "2025-2026"
     titre: "Championnes de Régionale 2"
