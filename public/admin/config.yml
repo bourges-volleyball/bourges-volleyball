@@ -21,8 +21,10 @@ locale: "fr"
 logo_url: "/images/logo-bvb.png"
 site_url: "https://www.bourges-volley.fr"
 
-# Chaque enregistrement cree une version : rien n'est jamais perdu.
-publish_mode: simple
+# Brouillons : "Enregistrer" garde la modification sans la mettre en ligne.
+# On la publie ensuite depuis l'onglet "Flux editorial" (Brouillon, En revue,
+# Pret), article par article. Rien n'est jamais perdu : chaque version reste dans Git.
+publish_mode: editorial_workflow
 
 # label_singular : avec article pour une rubrique (« + une actualité »), sans
 # article pour une liste dans une fiche, que Decap affiche « 1 article » et
