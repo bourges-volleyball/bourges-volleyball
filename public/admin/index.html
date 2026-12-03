@@ -48,9 +48,8 @@
       :root [class*="AppHeaderNavLink"]:hover span, :root [class*="AppHeaderNavLink"].header-link-active span { color: #b4e600; }
 
       /* Pas de bouton Media : une photo envoyee par la est enregistree tout
-         de suite, seule, et chaque enregistrement republie le site (15
-         credits Netlify). Ajoutee depuis le formulaire d'un contenu, elle part
-         avec lui, en une seule publication. Le bouton Media est le seul
+         de suite, seule, dans un enregistrement a part. Ajoutee depuis le
+         formulaire d'un contenu, elle part avec lui. Le bouton Media est le seul
          <button> de la liste ; « Contenus » est un lien. */
       :root [class*="AppHeaderNavList"] li:has(> button[class*="AppHeaderButton"]),
       :root [class*="AppHeaderNavList"] button[class*="AppHeaderButton"] { display: none; }
@@ -103,6 +102,8 @@
         /* Commandes : bouton creux, comme sur le site (barre et connexion sont sombres) */
         background: transparent; color: #f4f4f2; border: 2px solid rgba(255, 255, 255, .5);
       }
+      button.lien-admin { cursor: pointer; }
+      button.lien-admin:disabled { opacity: .5; cursor: wait; }
       .lien-admin:hover, .lien-admin:focus-visible { background: #f4f4f2; color: #0d0e11; border-color: #f4f4f2; }
       .lien-admin.guide { background: #b4e600; color: #0d0e11; border-color: #b4e600; }
       .lien-admin.guide:hover, .lien-admin.guide:focus-visible { background: #0d0e11; color: #b4e600; border-color: #0d0e11; }
@@ -164,8 +165,10 @@
   <body>
     <nav class="liens-admin" aria-label="Commandes et guide">
       <a class="lien-admin" href="/admin/commandes.html" target="_blank" rel="noopener"><span class="rond" aria-hidden="true"><b>€</b></span><span>Commandes<span class="long"> de la boutique</span></span></a>
-      <a class="lien-admin guide" href="/admin/guide/" target="_blank" rel="noopener"><span class="rond" aria-hidden="true"><b>?</b></span><span>Guide<span class="long"> d'utilisation</span></span></a>
+      <a class="lien-admin" href="/admin/guide/" target="_blank" rel="noopener"><span class="rond" aria-hidden="true"><b>?</b></span><span>Guide<span class="long"> d'utilisation</span></span></a>
+      <button type="button" id="mettre-en-ligne" class="lien-admin guide"><span class="rond" aria-hidden="true"><b>↑</b></span><span>Mettre en ligne</span></button>
     </nav>
+    <script src="/admin/mettre-en-ligne.js"></script>
     <script>
       // Les boutons vont dans la barre du haut de Decap des qu'elle existe,
       // et y reviennent si Decap la redessine (apres une connexion par exemple).

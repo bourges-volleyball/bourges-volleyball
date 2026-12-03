@@ -1,6 +1,13 @@
 [build]
   command = "npm run maj:ffvb && npm run maj:ufolep && npm run build"
   publish = "dist"
+  # Chaque reconstruction coute 15 credits Netlify. On saute celle d'un
+  # enregistrement depuis l'administration (seuls les contenus et les images
+  # ont change) : le site se met a jour avec le bouton « Mettre en ligne »
+  # (netlify/functions/mettre-en-ligne.mjs) ou la verification du lundi, qui
+  # passent par le build hook (INCOMING_HOOK_URL). Un changement de code
+  # reconstruit toujours, contenus en attente compris. Sortie 0 = on saute.
+  ignore = "test -z \"$INCOMING_HOOK_URL\" && test -n \"$CACHED_COMMIT_REF\" && git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ':(exclude)src/content' ':(exclude)src/images' ':(exclude)public/images'"
 
 [build.environment]
   NODE_VERSION = "22"

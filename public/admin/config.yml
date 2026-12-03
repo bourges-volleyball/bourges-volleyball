@@ -21,10 +21,12 @@ locale: "fr"
 logo_url: "/images/logo-bvb.png"
 site_url: "https://www.bourges-volley.fr"
 
-# Brouillons : "Enregistrer" garde la modification sans la mettre en ligne.
-# On la publie ensuite depuis l'onglet "Flux editorial" (Brouillon, En revue,
-# Pret), article par article. Rien n'est jamais perdu : chaque version reste dans Git.
-publish_mode: editorial_workflow
+# "Publier" enregistre la modification (une version dans Git, rien n'est
+# perdu) sans reconstruire le site : voir "ignore" dans netlify.toml. Le site
+# se met a jour d'un coup avec le bouton "Mettre en ligne" de la barre du haut.
+# (Le flux editorial a brouillons creait une branche et un apercu Netlify par
+# article : plus de credits, et pas de publication groupee.)
+publish_mode: simple
 
 # label_singular : avec article pour une rubrique (« + une actualité »), sans
 # article pour une liste dans une fiche, que Decap affiche « 1 article » et
