@@ -1,5 +1,5 @@
 ---
-nom: M18 garçons UFOLEP
+nom: M18 garçons
 ordre: 4
 ageMin: 15
 ageMax: 17
