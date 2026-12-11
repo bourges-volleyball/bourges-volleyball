@@ -66,10 +66,12 @@ import "../../styles/global.css";
           </form>
         </section>
 
-        <aside class="panneau reglages" aria-labelledby="titre-publication">
-          <h2 id="titre-publication">Publication</h2>
+        <aside class="panneau reglages" aria-labelledby="titre-apercu">
+          <h2 id="titre-apercu">Aperçu du planning public</h2>
+          <p id="apercu-message">Choisissez une date pour afficher la période dans l’aperçu.</p>
+          <ul id="apercu-jours" aria-label="Statut des dates sur le site"></ul>
           <p>Le site affiche les six prochains mois. Les créneaux bloqués apparaissent comme « Réservé » dès leur enregistrement.</p>
-          <a class="lien" href="/admin/#/collections/reglages/entries/minibus">Gérer les photos et le contrat</a>
+          <a class="lien" href="/admin/edition/?rubrique=reglages&fiche=minibus">Gérer les photos et le contrat</a>
         </aside>
 
         <section class="panneau liste" aria-labelledby="titre-liste">
@@ -90,7 +92,10 @@ import "../../styles/global.css";
 </html>
 
 <script>
-  import { decalerJourMinibus, heureMinibus, jourMinibus, maintenantMinibus } from "../../lib/dates-minibus.mjs";
+  import {
+    aujourdHuiMinibus, creneauxMinibus, decalerJourMinibus, finHorizonMinibus,
+    heureMinibus, horaireMinibusValide, jourMinibus, jourMinibusReserve, maintenantMinibus,
+  } from "../../lib/dates-minibus.mjs";
 
   type TypeReservation = "location" | "bvb" | "indisponible";
   type Reservation = { id: string; debut: string; fin: string; journee: boolean; type: TypeReservation; libelle: string };
@@ -124,6 +129,8 @@ import "../../styles/global.css";
   const vide = document.querySelector<HTMLElement>("#vide")!;
   const passees = document.querySelector<HTMLInputElement>("#passees")!;
   const actualiser = document.querySelector<HTMLButtonElement>("#actualiser")!;
+  const apercuJours = document.querySelector<HTMLUListElement>("#apercu-jours")!;
+  const apercuMessage = document.querySelector<HTMLElement>("#apercu-message")!;
   const types = { location: "Location associative", bvb: "BVB prioritaire", indisponible: "Indisponibilité" };
 
   let planning: Planning | null = null;
@@ -136,6 +143,50 @@ import "../../styles/global.css";
     titreRetour.textContent = journee.checked ? "Retour inclus" : "Retour";
   }
 
+  function apercuPlanning() {
+    if (!planning) return;
+    apercuJours.replaceChildren();
+    const maintenant = aujourdHuiMinibus();
+    const depuis = [maintenant, planning.depuis].sort().at(-1)!;
+    const jusquau = finHorizonMinibus(maintenant);
+    const premier = depart.value || depuis;
+    if (premier < depuis || premier > jusquau) {
+      apercuMessage.textContent = "Cette date est hors des six mois affichés sur le site.";
+      return;
+    }
+    let occupations = planning.reservations.map(({ id, debut, fin }) => ({ id, debut, fin }));
+    const debut = depart.value && (journee.checked ? `${depart.value}T00:00` : `${depart.value}T${heureDepart.value}`);
+    const fin = retour.value && (journee.checked ? `${decalerJourMinibus(retour.value, 1)}T00:00` : `${retour.value}T${heureRetour.value}`);
+    const complet = debut && fin && debut < fin &&
+      (journee.checked || (horaireMinibusValide(debut) && horaireMinibusValide(fin)));
+    const chevauche = complet && occupations.some((o) => o.id !== edition?.id && debut < o.fin && fin > o.debut);
+    if (complet && !chevauche) {
+      occupations = [...occupations.filter((o) => o.id !== edition?.id), { id: "", debut, fin }];
+    }
+    apercuMessage.textContent = chevauche ? "Le créneau chevauche une réservation. L’aperçu montre le planning actuel."
+      : complet ? "Voici ce que le public verra après l’enregistrement." : "Choisissez les dates et heures pour voir le résultat de votre saisie.";
+    for (let i = 0; i < 7; i++) {
+      const date = decalerJourMinibus(premier, i);
+      if (date > jusquau) break;
+      const creneaux = creneauxMinibus(date, occupations);
+      const entier = jourMinibusReserve(creneaux);
+      const ligne = document.createElement("li");
+      ligne.dataset.statut = creneaux.length ? "reserve" : "libre";
+      const jour = document.createElement("time");
+      jour.dateTime = date;
+      jour.textContent = jourMinibus(date);
+      const statut = document.createElement("strong");
+      statut.textContent = creneaux.length ? "Réservé" : "Libre";
+      ligne.append(jour, statut);
+      if (creneaux.length && !entier) {
+        const heures = document.createElement("small");
+        heures.textContent = creneaux.map(({ de, a }) => `${de} à ${a}`).join(" · ");
+        ligne.append(heures);
+      }
+      apercuJours.append(ligne);
+    }
+  }
+
   function viderFormulaire() {
     edition = null;
     formulaire.reset();
@@ -144,6 +195,7 @@ import "../../styles/global.css";
     titre.textContent = "Ajouter une réservation";
     enregistrer.textContent = "Bloquer les dates";
     annuler.hidden = true;
+    apercuPlanning();
   }
 
   function saisir(r: Reservation) {
@@ -161,6 +213,7 @@ import "../../styles/global.css";
     reglerHeures();
     type.value = r.type;
     libelle.value = r.libelle;
+    apercuPlanning();
     depart.focus();
   }
 
@@ -218,6 +271,7 @@ import "../../styles/global.css";
     depart.min = nouveau.depuis;
     retour.min = depart.value || nouveau.depuis;
     afficherListe();
+    apercuPlanning();
     gestion.hidden = false;
     connexion.hidden = true;
   }
@@ -290,8 +344,10 @@ import "../../styles/global.css";
   depart.addEventListener("change", () => {
     retour.min = depart.value || depart.min;
     if (!retour.value || retour.value < depart.value) retour.value = depart.value;
+    apercuPlanning();
   });
-  journee.addEventListener("change", reglerHeures);
+  journee.addEventListener("change", () => { reglerHeures(); apercuPlanning(); });
+  for (const champ of [retour, heureDepart, heureRetour]) champ.addEventListener("input", apercuPlanning);
   formulaire.addEventListener("submit", (event) => {
     event.preventDefault();
     appliquer({
@@ -324,8 +380,7 @@ import "../../styles/global.css";
       ouvrir(user);
     });
     identite.on("logout", () => ouvrir(null));
-    const user = identite.currentUser();
-    if (user) ouvrir(user);
+    ouvrir(identite.currentUser());
   }
 </script>
 
@@ -339,6 +394,11 @@ import "../../styles/global.css";
     .liste { grid-column: 1 / -1; }
   }
   .panneau { padding: clamp(1rem, 3vw, 1.6rem); background: var(--noir-2); border: 1px solid var(--hair); min-width: 0; }
+  #apercu-jours { display: grid; gap: .3rem; padding: 0; list-style: none; }
+  #apercu-jours :global(li) { display: grid; grid-template-columns: 1fr auto; padding: .35rem .65rem; border: 1px solid; }
+  #apercu-jours :global(li[data-statut="libre"]) { background: #192b23; border-color: #476254; color: #baddc8; }
+  #apercu-jours :global(li[data-statut="reserve"]) { background: #532c39; border-color: #bd778b; color: #ffdae4; }
+  #apercu-jours :global(small) { grid-column: 1 / -1; }
   h2 { font-size: 1.9rem; }
   form { margin-top: 1.1rem; display: grid; gap: .85rem; }
   .periodes, .dates { display: grid; gap: .65rem; }

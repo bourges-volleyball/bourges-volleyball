@@ -1,0 +1,69 @@
+---
+import "@fontsource/barlow/400.css";
+import "@fontsource/barlow/600.css";
+import "@fontsource/barlow/700.css";
+import "@fontsource/barlow-condensed/800.css";
+import "@fontsource/barlow-semi-condensed/600.css";
+import "../../styles/global.css";
+import "../../admin/edition.css";
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Modifier le site — Bourges Volley-Ball</title>
+    <link rel="icon" href="/images/logo-bvb.png" />
+  </head>
+  <body>
+    <header class="edition-entete">
+      <a class="marque" href="/admin/gestion/"><img src="/images/logo-bvb.png" width="36" height="36" alt="" /> Accueil admin</a>
+      <a href="/admin/guide/">Guide</a>
+    </header>
+    <main class="wrap edition-page">
+      <p class="edition-rubrique" id="edition-rubrique"></p>
+      <div class="edition-intro">
+        <h1 id="edition-titre">Modifier le site</h1>
+        <div class="edition-actions">
+          <a class="secondaire" id="edition-retour" hidden>Retour à la liste</a>
+          <a class="btn" id="edition-nouveau" hidden><span>Ajouter une fiche</span></a>
+        </div>
+      </div>
+      <p id="edition-description"></p>
+      <p id="edition-etat" role="status">Chargement…</p>
+      <button id="edition-connexion" class="btn" type="button" hidden><span>Se connecter</span></button>
+
+      <section id="edition-liste" hidden aria-label="Fiches de la rubrique">
+        <label class="recherche-fiches">Rechercher une fiche<input type="search" id="edition-recherche" /></label>
+        <ul class="liste-fiches" id="edition-entrees"></ul>
+        <p id="edition-vide" hidden>Aucune fiche pour cette recherche.</p>
+      </section>
+
+      <div class="mode-edition" id="edition-vue" hidden>
+        <div class="edition-onglets" aria-label="Affichage sur téléphone">
+          <button type="button" aria-pressed="true" id="montrer-formulaire">Formulaire</button>
+          <button type="button" aria-pressed="false" id="montrer-apercu">Aperçu du site</button>
+        </div>
+        <form id="edition-formulaire" aria-label="Modifier la fiche">
+          <div id="edition-champs"></div>
+          <div class="edition-actions edition-sauvegarde">
+            <button type="submit" class="btn" id="edition-sauver"><span>Enregistrer</span></button>
+            <a class="secondaire" id="edition-copier" hidden>Dupliquer</a>
+            <button type="button" class="secondaire danger" id="edition-supprimer" hidden>Supprimer</button>
+          </div>
+          <p id="edition-etat-enregistrement" role="status"></p>
+        </form>
+        <section class="edition-apercu" aria-labelledby="titre-apercu-bvb">
+          <h2 id="titre-apercu-bvb">Aperçu sur le site</h2>
+          <div id="edition-apercu"></div>
+        </section>
+      </div>
+    </main>
+    <script is:inline src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+    <script>
+      import "../../admin/edition.mjs";
+    </script>
+  </body>
+</html>

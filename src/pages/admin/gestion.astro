@@ -1,0 +1,176 @@
+---
+import "@fontsource/barlow/400.css";
+import "@fontsource/barlow/600.css";
+import "@fontsource/barlow/700.css";
+import "@fontsource/barlow-condensed/800.css";
+import "@fontsource/barlow-semi-condensed/600.css";
+import "../../styles/global.css";
+
+const collection = (nom: string) => `/admin/edition/?rubrique=${nom}`;
+const fiche = (rubrique: string, nom: string) => `${collection(rubrique)}&fiche=${nom}`;
+const groupes = [
+  {
+    titre: "Le contenu du site",
+    rubriques: [
+      { titre: "Actualités", description: "Écrire un article, modifier un texte ou ajouter une photo.", liens: [
+        { texte: "Écrire une actualité", href: `${collection("actus")}&nouveau=1` },
+        { texte: "Voir les articles", href: collection("actus") },
+      ] },
+      { titre: "Accueil et pages", description: "Mettre à jour la présentation du site et du club.", liens: [
+        { texte: "Texte d’accueil", href: fiche("pages", "accueil") },
+        { texte: "Photos de l’accueil", href: collection("diaporama") },
+        { texte: "Histoire et palmarès", href: fiche("pages", "le-club") },
+        { texte: "Écoles de sport", href: fiche("pages", "ecoles-de-sport") },
+      ] },
+      { titre: "Galeries et partenaires", description: "Publier un album ou mettre à jour un partenaire.", liens: [
+        { texte: "Albums photos", href: collection("galerie") },
+        { texte: "Fiches des partenaires", href: collection("partenaires") },
+      ] },
+    ],
+  },
+  {
+    titre: "La vie du club",
+    rubriques: [
+      { titre: "Équipes et entraînements", description: "Modifier une équipe, son effectif, ses horaires ou son gymnase.", liens: [
+        { texte: "Fiches des équipes", href: collection("equipes") },
+      ] },
+      { titre: "Matchs et agenda", description: "Renseigner les rencontres saisies par le club et annoncer les rendez-vous.", liens: [
+        { texte: "Matchs saisis par le club", href: collection("matchs") },
+        { texte: "Événements de l’agenda", href: collection("evenements") },
+      ] },
+      { titre: "Minibus", description: "Gérer les créneaux, les photos du véhicule et le contrat type.", liens: [
+        { texte: "Planning et réservations", href: "/admin/minibus/" },
+        { texte: "Photos et contrat", href: fiche("reglages", "minibus") },
+      ] },
+    ],
+  },
+  {
+    titre: "Boutique et réglages",
+    rubriques: [
+      { titre: "Boutique", description: "Gérer les articles, les inscriptions et l’ouverture de la boutique.", liens: [
+        { texte: "Articles et inscriptions", href: collection("boutique") },
+        { texte: "Ouverture de la boutique", href: fiche("reglages", "boutique") },
+        { texte: "Suivre les commandes", href: "/admin/commandes.html" },
+      ] },
+      { titre: "Compétitions FFVolley", description: "Choisir les poules dont le site récupère les rencontres.", liens: [
+        { texte: "Saison et poules suivies", href: fiche("reglages", "ffvb") },
+      ] },
+    ],
+  },
+];
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Administration du site — Bourges Volley-Ball</title>
+    <link rel="icon" href="/images/logo-bvb.png" />
+  </head>
+  <body>
+    <a class="skip" href="#contenu">Aller au contenu</a>
+    <header class="entete">
+      <div class="wrap barre">
+        <a class="marque" href="/admin/gestion/"><img src="/images/logo-bvb.png" alt="" width="42" height="42" /> Bourges Volley-Ball</a>
+        <nav class="outils" aria-label="Raccourcis">
+          <a href="/">Voir le site</a>
+          <a href="/admin/guide/">Guide</a>
+          <button type="button" class="secondaire" id="compte-admin" hidden>Se connecter</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap" id="contenu">
+      <div class="page-head accueil-admin">
+        <div>
+          <h1>Administration du site</h1>
+          <p>Choisissez une rubrique pour modifier son contenu.</p>
+        </div>
+        <a class="btn" href="#publication"><span>Voir les modifications à publier</span></a>
+      </div>
+
+      <div class="tableau-admin">
+        <div>
+          {groupes.map(({ titre, rubriques }) => (
+            <section class="groupe-admin">
+              <h2>{titre}</h2>
+              <div class="rubriques">
+                {rubriques.map(({ titre: nom, description, liens }) => (
+                  <article class="module">
+                    <h3>{nom}</h3>
+                    <p>{description}</p>
+                    <ul>{liens.map(({ texte, href }) => <li><a href={href}>{texte}<span aria-hidden="true">›</span></a></li>)}</ul>
+                  </article>
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
+
+        <aside class="publication" id="publication" aria-labelledby="titre-publication">
+          <h2 id="titre-publication">Mettre le site en ligne</h2>
+          <ol class="etapes">
+            <li>Ouvrez une fiche et vérifiez le résultat dans l’aperçu.</li>
+            <li>Cliquez sur <strong>Enregistrer</strong>. Passez ensuite aux autres rubriques.</li>
+            <li>Une fois vos modifications terminées, mettez-les en ligne ensemble.</li>
+          </ol>
+          <div class="file">
+            <h3>Modifications en attente</h3>
+            <p id="file-vide">Connectez-vous pour voir les fiches à publier.</p>
+            <ul id="file-publication" aria-label="Fiches à publier" hidden></ul>
+          </div>
+          <button type="button" id="mettre-en-ligne" class="btn" disabled><span>Mettre en ligne</span></button>
+          <p id="etat-publication" role="status"></p>
+          <p class="note">Les créneaux du minibus et le suivi des commandes sont mis à jour directement depuis leurs écrans.</p>
+        </aside>
+      </div>
+    </main>
+
+    <script is:inline src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+    <script>
+      import "../../admin/tableau.mjs";
+    </script>
+  </body>
+</html>
+
+<style>
+  .entete { border-bottom: 1px solid var(--hair); }
+  .barre, .outils, .marque { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem 1rem; }
+  .barre { min-height: 65px; padding-block: .55rem; }
+  .outils { margin-left: auto; }
+  .outils a { color: var(--fg-2); }
+  .marque { text-decoration: none; font-family: "Barlow Condensed", sans-serif; font-size: 1.4rem; font-weight: 800; text-transform: uppercase; }
+  .marque img { filter: invert(1); mix-blend-mode: screen; flex: none; }
+  .secondaire { padding: .5rem .75rem; background: var(--noir-2); color: var(--fg); border: 1px solid var(--hair); font: inherit; cursor: pointer; }
+  .accueil-admin { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; }
+  .accueil-admin h1, .accueil-admin p { margin-top: 0; }
+  .accueil-admin p { margin-top: .5rem; }
+  .tableau-admin { display: grid; align-items: start; gap: 1.6rem; padding-block: 1.7rem 3rem; }
+  @media (min-width: 930px) {
+    .tableau-admin { grid-template-columns: minmax(0, 1fr) minmax(280px, .42fr); }
+    .publication { position: sticky; top: 1rem; }
+  }
+  .groupe-admin + .groupe-admin { margin-top: 1.7rem; }
+  .groupe-admin h2, .publication h2 { font-size: clamp(1.7rem, 3vw, 2.3rem); margin-bottom: .85rem; }
+  .rubriques { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr)); }
+  .module, .publication { background: var(--noir-2); border: 1px solid var(--hair); padding: 1.05rem; min-width: 0; }
+  .module { display: flex; flex-direction: column; }
+  .module h3, .file h3 { font-size: 1.45rem; }
+  .module p, .note, #file-vide { margin: .55rem 0 .65rem; color: var(--fg-2); line-height: 1.42; }
+  .module ul, #file-publication { list-style: none; padding: 0; margin: auto 0 0; }
+  .module ul li { border-top: 1px solid var(--hair); }
+  .module ul a { min-height: 44px; display: flex; justify-content: space-between; align-items: center; gap: .4rem; font-weight: 600; text-decoration: none; }
+  .module a:hover, .outils a:hover { color: var(--signal); }
+  .module ul span { font-size: 1.45em; line-height: 1; }
+  .etapes { margin-block: 0 1rem; padding-left: 1.25rem; }
+  .etapes li + li { margin-top: .45rem; }
+  .file { padding-block: .9rem; margin-bottom: .4rem; border-top: 1px solid var(--hair); }
+  #file-publication li { padding: .45rem 0; overflow-wrap: anywhere; }
+  #file-publication li + li { border-top: 1px solid var(--hair); }
+  #mettre-en-ligne { cursor: pointer; font-family: "Barlow Semi Condensed", sans-serif; }
+  #mettre-en-ligne:disabled { opacity: .6; cursor: wait; }
+  #etat-publication:empty { display: none; }
+  .note { margin-bottom: 0; font-size: .92rem; }
+</style>

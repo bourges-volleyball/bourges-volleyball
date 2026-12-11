@@ -53,7 +53,7 @@ const liens = [
     </nav>
 
     {/* Pour les benevoles : la connexion se fait sur invitation seulement */}
-    <a class="admin-head" href="/admin/" rel="nofollow"><span>Admin</span></a>
+    <a class="admin-head" href="/admin/gestion/" rel="nofollow"><span>Admin</span></a>
     <a class="cta-head soutien-head" href="/nous-soutenir/" aria-current={actif("/nous-soutenir/") ? "page" : undefined}><span>Nous soutenir</span></a>
     <a class="cta-head" href="/nous-rejoindre/"><span>Nous rejoindre</span></a>
 
@@ -85,7 +85,7 @@ const liens = [
       <a href={l.href} aria-current={actif(l.href) ? "page" : undefined}>{l.texte}</a>
     ))}
     <a class="mobile-cta" href="/nous-rejoindre/">Nous rejoindre</a>
-    <a class="mobile-admin" href="/admin/" rel="nofollow">Administration du site</a>
+    <a class="mobile-admin" href="/admin/gestion/" rel="nofollow">Administration du site</a>
   </nav>
 </header>
 

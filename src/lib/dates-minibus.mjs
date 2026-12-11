@@ -53,3 +53,16 @@ const dateLongue = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZon
 export function jourMinibus(jour) {
   return dateLongue.format(new Date(jour));
 }
+
+export function creneauxMinibus(jour, occupations) {
+  const ouverture = `${jour}T00:00`;
+  const fermeture = `${decalerJourMinibus(jour, 1)}T00:00`;
+  return occupations.filter((o) => o.debut < fermeture && o.fin > ouverture).map((o) => ({
+    de: o.debut > ouverture ? heureMinibus(o.debut) : "00 h 00",
+    a: o.fin < fermeture ? heureMinibus(o.fin) : "24 h 00",
+  }));
+}
+
+export function jourMinibusReserve(creneaux) {
+  return creneaux.some(({ de, a }) => de === "00 h 00" && a === "24 h 00");
+}

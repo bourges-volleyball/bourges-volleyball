@@ -1,7 +1,7 @@
 # Site du Bourges Volley-Ball
 
 Site statique construit avec **Astro**, administré par les bénévoles via
-**Decap CMS**, hébergé gratuitement sur **Netlify**.
+l’interface du club, hébergé sur **Netlify**.
 
 Aucune base de données, aucun serveur à administrer, aucune mise à jour de
 sécurité à suivre. Le coût annuel se limite au nom de domaine.
@@ -24,11 +24,10 @@ Deux limites : **l'administration ne marchera pas** — elle a besoin du dépôt
 Git pour enregistrer — et le calendrier fédéral reste **figé** au jour de la
 construction, puisque rien ne se reconstruit.
 
-**Pour faire voir l'administration.** Soit le dépôt GitHub est créé (étapes
-ci-dessous, tout fonctionne alors), soit — plus simple pour une réunion —
-vous la montrez **depuis votre ordinateur** : `npm run admin` dans un terminal,
-`npm run dev` dans un autre, et vous ouvrez `localhost:4321/admin/index.html`.
-Pas de mot de passe, et les modifications sont réelles.
+**Pour faire voir l’administration.** Lancez `npm run dev` et ouvrez
+ `http://localhost:4321/admin/gestion/` pour voir sa présentation. La lecture
+ et l’enregistrement des fiches nécessitent un site connecté à Identity et Git
+ Gateway. Utilisez un site et un dépôt de test pour une démonstration complète.
 
 > **Le site est ouvert à Google depuis le 20 novembre 2026.** Voir la
 > dernière étape du lancement, plus bas, pour la Search Console.
@@ -65,7 +64,7 @@ Pas de mot de passe, et les modifications sont réelles.
 4. Dans *Identity → Registration*, choisir **Invite only**. Sans cela,
    n'importe qui pourrait créer un compte et modifier le site.
 5. Dans *Identity → Services → Git Gateway*, cliquer **Enable Git Gateway**.
-   C'est ce qui autorise le CMS à écrire dans le dépôt. **Voir l'encadré
+   C'est ce qui autorise l’administration à écrire dans le dépôt. **Voir l'encadré
    ci-dessous : ce service est déprécié.**
 6. Inviter les bénévoles : *Identity → Invite users*. Ils reçoivent un mail,
    choisissent un mot de passe, et arrivent sur l'administration.
@@ -87,24 +86,9 @@ sauvé : le 19 février 2026, Netlify est revenu sur son abandon et le garde
 comme service pris en charge. Git Gateway, qui enregistre les modifications
 dans le dépôt, n'est pas concerné par ce revirement.
 
-**Pourquoi on l'utilise quand même.** C'est la seule solution qui permet aux
-bénévoles de modifier le site **sans compte GitHub**. Les autres méthodes
-d'identification de Decap passent par GitHub : il faudrait que chaque personne
-du bureau crée un compte de développeur et reçoive un accès au dépôt. C'est
-exactement ce que ce site cherchait à éviter.
-
-**Le jour où ça cassera**, deux portes de sortie, sans refaire le site :
-
-1. **DecapBridge** — service gratuit créé pour remplacer Git Gateway, conçu
-   pour que les rédacteurs n'aient toujours pas besoin de compte GitHub.
-   C'est la migration la plus directe : on change le bloc `backend` de
-   `public/admin/config.yml`, rien d'autre.
-2. **Backend GitHub** de Decap — aucune dépendance tierce, mais chaque
-   bénévole doit avoir un compte GitHub.
-
-Le contenu du site, lui, n'est pas concerné : il vit dans des fichiers Markdown
-du dépôt. Changer de méthode d'identification ne touche pas une ligne de
-contenu.
+Cette passerelle permet aux bénévoles de modifier le site avec leur compte
+du club. L’accès au dépôt est regroupé dans `src/admin/depot.mjs`.
+Les fiches sont stockées dans le dépôt en Markdown ou JSON.
 
 ### 7. Rendre le site visible sur Google — la dernière étape
 
@@ -128,9 +112,8 @@ résultats.
 ### Brancher le nom de domaine
 
 Le domaine **bourges-volley.fr** est livré chez OVH depuis le 20 novembre
-2026 (bourges-volleyball.fr, commandé le 28 octobre, n'a pas été retenu). Le site est déjà réglé dessus : `public/admin/config.yml` (ligne
-`site_url:`) et la ligne Sitemap gardée en commentaire dans
-`public/robots.txt`. `astro.config.mjs` (ligne `site:`), lui, prend l'adresse
+2026 (bourges-volleyball.fr, commandé le 28 octobre, n'a pas été retenu).
+`astro.config.mjs` (ligne `site:`) prend l'adresse
 principale que Netlify donne à chaque construction : la bonne adresse, avant
 comme après le branchement, sans rien modifier. L'adresse principale est
 **www.bourges-volley.fr** ; la version sans www y renvoie. C'est le choix
@@ -167,19 +150,26 @@ Une fois le domaine livré par OVH (après le paiement de la commande) :
 
 ## 2. Pour les bénévoles : modifier le site
 
-Tout se passe sur **www.bourges-volley.fr/admin/**, que le bouton **Admin** du haut
-du site ouvre directement (dans le menu sur téléphone). Se connecter avec le
-mail et le mot de passe reçus par invitation. Si l'administration affiche
-« Git Gateway Error: [object Object] », c'est une ancienne connexion restée
-en cache : se reconnecter dans une fenêtre de navigation privée.
+Le bouton **Admin** ouvre le tableau de bord sur **www.bourges-volley.fr/admin/gestion/**.
+Sur téléphone, il se trouve dans le menu. Connectez-vous avec le
+mail et le mot de passe reçus par invitation. En cas d’erreur de connexion,
+déconnectez-vous puis reconnectez-vous.
 
 **Les bénévoles n'ont pas de compte GitHub et n'en auront jamais besoin.**
 Ils s'identifient avec un mail et un mot de passe ; c'est Git Gateway qui
 écrit dans le dépôt à leur place. GitHub ne concerne que la personne qui a
 mis le site en ligne.
 
-Chaque enregistrement publie le site automatiquement. Comptez une à deux
-minutes avant que la modification soit visible.
+Choisissez une rubrique, modifiez sa fiche et contrôlez l’aperçu à droite.
+Sur téléphone, le bouton **Aperçu du site** ouvre le rendu. Cliquez sur
+**Enregistrer** sous le formulaire. Vous pouvez poursuivre dans
+les autres rubriques. À la fin, cliquez une fois sur **Mettre en ligne** depuis
+l’accueil admin pour publier les fiches en attente. La liste est commune à
+tous les bénévoles. Les mises à jour automatiques des résultats publient
+uniquement le contenu déjà mis en ligne.
+
+Le guide des bénévoles est disponible dans
+**[Admin → Guide](https://www.bourges-volley.fr/admin/guide/)**.
 
 ### Gérer le minibus
 
@@ -187,6 +177,7 @@ Dans **Admin → Minibus**, choisissez les dates et heures de départ et de reto
 puis le type de blocage. Les déplacements du club utilisent **BVB prioritaire**.
 Pour les dates sans horaire, cochez **Bloquer des journées entières**. Les neuf
 jours repris du calendrier Excel sont déjà enregistrés de cette manière.
+L’aperçu montre les jours libres ou réservés à partir de la date saisie.
 Le formulaire signale les chevauchements. Pour modifier ou libérer un créneau,
 ouvrez la réservation dans **Dates bloquées**.
 
@@ -197,33 +188,16 @@ Pour recevoir ces demandes par e-mail, vérifiez dans **Forms → Submission
 notifications** que la boîte du club reçoit les notifications pour le formulaire
 **minibus**, ou pour tous les formulaires.
 
-Dans **Réglages → Minibus : photos et contrat**, déposez les photos du véhicule
-et le PDF du contrat type. Enregistrez avec **Publier**, puis utilisez **Mettre
-en ligne** pour afficher les médias sur la page publique.
+Dans **Minibus → Photos et contrat**, déposez les photos du véhicule et le PDF
+du contrat type. Vérifiez le rendu dans l’aperçu. Enregistrez la fiche puis
+intégrez-la à la prochaine mise en ligne groupée.
 
 ### Essayer l'administration avant la mise en ligne
 
-L'interface fonctionne aussi sur un simple ordinateur, sans Netlify ni compte.
-Dans **deux terminaux** :
-
-```bash
-npm run admin
-```
-
-```bash
-npm run dev
-```
-
-Puis ouvrir **http://localhost:4321/admin/index.html** — avec `index.html` :
-sur l'ordinateur, l'adresse courte `/admin/` mène à la page 404 (en ligne, elle
-fonctionne). Pas de mot de passe :
-le bouton « Se connecter » suffit. Les modifications sont écrites directement
-dans les fichiers du projet, comme le ferait un bénévole en ligne — pratique
-pour se former, ou pour saisir beaucoup de contenu d'un coup.
-
-C'est le réglage `local_backend` de `public/admin/config.yml`. Il ne s'active
-que sur `localhost` : en ligne, c'est toujours Netlify Identity qui contrôle
-l'accès.
+Pour essayer le parcours complet, utilisez un site de test relié à un dépôt
+de test, avec Netlify Identity et Git Gateway activés. **Enregistrer** conserve
+une version sur la branche `bvb-edition`. **Mettre en ligne** rassemble les
+changements sur `main`, la branche qui sert au déploiement.
 
 La page des commandes de la boutique s'essaie aussi :
 **http://localhost:4321/admin/commandes.html** montre alors des **commandes
@@ -801,7 +775,7 @@ qui quittent le bureau** (*Identity → l'utilisateur → Delete*).
   qu'un `<script>` glissé dans une actualité depuis un compte piraté serait
   bloqué. Les styles en ligne restent permis, parce que le widget
   d'invitation Netlify en a besoin ; un style ne peut pas exécuter de code.
-  L'administration (`/admin/`) n'est pas couverte : Decap ne le supporte pas.
+  Les pages de l’administration (`/admin/`) ont leurs propres en-têtes.
 - **Les liens saisis dans l'administration** (partenaire, agenda, HelloAsso)
   doivent commencer par `https://`. Un lien `javascript:` est refusé, dans
   l'administration comme à la construction du site.
@@ -916,10 +890,10 @@ tout. Tarifs relevés en octobre 2026 (à revérifier sur netlify.com/pricing) :
 
 | Ce qui consomme | Coût | Pour ce site |
 |---|---|---|
-| Une publication du site | 15 crédits | chaque « Publier » de l'administration, chaque mise à jour du code, chaque lundi |
+| Une publication du site | 15 crédits | bouton « Mettre en ligne », mise à jour du code ou publication automatique des résultats |
 | La bande passante | 20 crédits par Go | une page pèse 0,2 à 0,5 Mo, un album de galerie environ 3 Mo |
-| Un envoi de formulaire | 1 crédit | chaque message de contact ; chaque alerte de commande si elle est activée |
-| Les fonctions (boutique) | quelques crédits | négligeable |
+| Envoi d’un formulaire Netlify | Inclus | formulaires de contact et du minibus sur les forfaits à crédits |
+| Fonctions et requêtes web | À l’usage | boutique, commandes, minibus et consultation du site |
 
 **Les publications sont presque tout le budget** : 300 crédits, c'est
 **vingt publications par mois** si rien d'autre ne consomme. Le lundi en
@@ -930,12 +904,10 @@ nouveauté FFVolley. Il en reste une quinzaine pour les bénévoles et les
 **Quand les crédits sont épuisés**, Netlify bloque les publications jusqu'au
 mois suivant, et peut mettre le site entier en pause. D'où quatre règles :
 
-- **regrouper les modifications** avant de cliquer sur « Publier » (un album
+- **regrouper les modifications** avant de cliquer sur « Mettre en ligne » (un album
   complet, une vente complète, pas photo par photo) ;
-- **ajouter les photos depuis le formulaire** du contenu (« Choisir une
-  image ») : elles partent avec lui, en une seule publication. Le bouton
-  « Media » de Decap, qui enregistrait chaque photo seule, a été retiré de la
-  barre du haut (`public/admin/index.html`) ;
+- **ajouter les photos depuis le formulaire** du contenu pour les publier
+  avec leur fiche lors de la mise en ligne groupée ;
 - **regarder la jauge** de temps en temps : Netlify, *Team → Usage & billing* ;
 - **laisser l'alerte de commande éteinte**, et ne pas passer la mise à jour
   FFVolley à tous les jours.

@@ -5,7 +5,7 @@ import { glob } from "astro/loaders";
    « javascript: » executerait du code chez le visiteur qui clique dessus. */
 const lienWeb = z.string().regex(/^https?:\/\//i, "L'adresse doit commencer par https://");
 
-/* Decap enregistre parfois un champ facultatif laisse vide sous forme de "" :
+/* Certaines anciennes fiches stockent les champs facultatifs vides comme "" :
    on le traite comme absent, sinon une date vide devient « Invalid Date ». */
 const facultatif = <T extends z.ZodTypeAny>(t: T) =>
   z.preprocess((v) => (v === "" || v === null ? undefined : v), t.optional());

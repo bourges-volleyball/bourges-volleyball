@@ -101,14 +101,25 @@ td{color:var(--fg-2)}
 @media print{
   @page{margin:14mm 14mm 16mm}
   :root{--noir:#fff;--noir-2:#f4f4f1;--noir-3:#ececea;--hair:#dcdcd8;--fg:#131417;--fg-2:#5f636b;--signal:#546B00}
-  body{font-size:10.5pt}
+  body{font-size:10.5pt;line-height:1.45}
   strong,.etapes span,td:first-child{color:#131417}
   .entete{background:#0D0E11;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .entete strong{color:#F4F4F2}
   .entete nav{display:none}
-  section{padding-block:1.4rem}
-  figure img{max-height:120mm;width:auto;margin-inline:auto}
+  .titre{padding-block:1.2rem .65rem}
+  .titre h1{font-size:2.6rem}
+  .titre p{margin-block:.65rem 0}
+  .sommaire ol{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .etapes{grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem;margin-block:.6rem}
+  .etapes li{padding:.55rem .65rem}
+  .etapes small{font-size:.8rem}
+  section{padding-block:.8rem}
+  section h2{font-size:1.8rem;margin:.35rem 0 .65rem}
+  section h3{margin:1rem 0 .35rem}
+  section :is(p,ol,ul){margin-block:.55rem}
+  figure img{max-height:95mm;width:auto;margin-inline:auto}
   figure,.etapes li,.note,.attention,tr{break-inside:avoid}
+  section > .eyebrow{break-after:avoid}
   h2,h3{break-after:avoid}
   a{text-decoration:none}
 }
@@ -121,10 +132,10 @@ td{color:var(--fg-2)}
     <img src="/images/logo-bvb.png" alt="" width="48" height="48" />
     <strong>Bourges<br />Volley-Ball</strong>
     <nav aria-label="Liens">
-      <a href="/admin/">Administration</a>
+      <a href="/admin/gestion/">Administration</a>
       <a href="/admin/commandes.html">Commandes</a>
       <a href="/">Le site</a>
-      <a href="/admin/guide/guide-administration-bvb.pdf">PDF</a>
+      <a href="/admin/guide/guide-administration-bvb.pdf">Télécharger le PDF</a>
     </nav>
   </div>
 </header>
@@ -133,7 +144,7 @@ td{color:var(--fg-2)}
 <div class="wrap titre">
   <p class="eyebrow">Pour les bénévoles du club</p>
   <h1>Guide de <em>l'administration</em></h1>
-  <p>Publier une actualité, changer les photos de l'accueil, ouvrir une vente, suivre les commandes : tout se fait depuis l'administration du site, sans rien installer. Ce guide explique comment, et ce que le site fait tout seul.</p>
+  <p>Depuis l’accueil de l’administration, choisissez ce que vous voulez modifier. Ce guide explique comment remplir une fiche, vérifier son aperçu et regrouper vos changements avant la mise en ligne.</p>
 </div>
 
 <nav class="wrap sommaire" aria-label="Sommaire">
@@ -142,12 +153,13 @@ td{color:var(--fg-2)}
     <li><a href="#comprendre">Comment marche le site</a></li>
     <li><a href="#connexion">Se connecter</a></li>
     <li><a href="#rubriques">Les rubriques</a></li>
-    <li><a href="#publier">Publier, modifier, supprimer</a></li>
+    <li><a href="#publier">Modifier et mettre en ligne</a></li>
     <li><a href="#actus">Les actualités</a></li>
     <li><a href="#photos">Les photos de l'accueil</a></li>
     <li><a href="#agenda">L'agenda</a></li>
     <li><a href="#matchs">Les matchs</a></li>
     <li><a href="#boutique">La boutique</a></li>
+    <li><a href="#minibus">Le minibus</a></li>
     <li><a href="#commandes">Les commandes payées</a></li>
     <li><a href="#autres">Équipes, partenaires, textes</a></li>
     <li><a href="#regles">Les bons réflexes</a></li>
@@ -157,11 +169,11 @@ td{color:var(--fg-2)}
 <section id="comprendre" class="wrap">
   <p class="eyebrow">01</p>
   <h2>Comment marche le site</h2>
-  <p>Le site n'a pas de base de données à surveiller ni de serveur à mettre à jour. Vous enregistrez vos modifications une par une, puis vous mettez tout en ligne d'un coup : le site entier est alors reconstruit en deux à trois minutes.</p>
+  <p>Enregistrez les modifications fiche par fiche. Quand vous avez terminé, mettez-les toutes en ligne en une fois depuis l’accueil de l’administration. Comptez généralement deux à trois minutes pour voir le site actualisé.</p>
   <ol class="etapes">
-    <li><b>1</b><span>Vous écrivez</span><small>dans l'administration, depuis un ordinateur ou un téléphone.</small></li>
-    <li><b>2</b><span>Vous cliquez sur Publier</span><small>la modification est enregistrée et gardée en mémoire, mais pas encore visible sur le site. Recommencez avec d'autres contenus si besoin.</small></li>
-    <li><b>3</b><span>Vous cliquez sur Mettre en ligne</span><small>bouton vert en haut de l'administration. Le site se reconstruit chez l'hébergeur, Netlify : comptez deux à trois minutes.</small></li>
+    <li><b>1</b><span>Ouvrez une fiche</span><small>Choisissez une rubrique et vérifiez le résultat dans l’aperçu à côté du formulaire.</small></li>
+    <li><b>2</b><span>Enregistrez la fiche</span><small>Cliquez sur Enregistrer. Passez ensuite aux autres pages à modifier.</small></li>
+    <li><b>3</b><span>Mettez le site en ligne</span><small>Revenez à l’accueil admin. Cliquez une seule fois sur Mettre en ligne pour publier tous les changements enregistrés.</small></li>
     <li><b>4</b><span>C'est en ligne</span><small>rechargez la page du site pour voir le changement.</small></li>
   </ol>
 
@@ -176,7 +188,7 @@ td{color:var(--fg-2)}
 
   <div class="note">
     <p><b>Bon à savoir</b></p>
-    <p>L'hébergement gratuit permet une vingtaine de mises en ligne par mois, mise à jour du lundi comprise. Cliquer sur <strong>Publier</strong> ne coûte rien : enregistrez autant de modifications que vous voulez, puis cliquez <strong>une seule fois</strong> sur <strong>Mettre en ligne</strong>. Le lundi matin, ce qui attend part aussi en ligne si la FFVolley ou l'UFOLEP ont du nouveau. Les photos s'ajoutent depuis le formulaire, avec <strong>Choisir une image</strong> : elles partent avec le contenu. C'est pour cela qu'il n'y a pas de bouton « Media » en haut.</p>
+    <p>Sur le forfait Netlify à crédits, une mise en ligne en production utilise 15 crédits. Les fiches restent en attente jusqu’à ce qu’un bénévole clique sur <strong>Mettre en ligne</strong>. Les mises à jour automatiques des résultats suivent leur propre calendrier.</p>
   </div>
 </section>
 
@@ -187,28 +199,20 @@ td{color:var(--fg-2)}
     <li>Sur le site, cliquez sur le bouton <strong>Admin</strong>, en haut à côté de « Nous rejoindre » (sur téléphone : dans le menu, tout en bas). Ou ouvrez directement l'adresse du site suivie de <span class="adresse">/admin/</span>. L'adresse : <span class="adresse">www.bourges-volley.fr/admin/</span></li>
     <li>Cliquez sur <strong>Se connecter</strong>, puis entrez votre adresse e-mail et votre mot de passe.</li>
   </ol>
-  <figure>
-    <img src="img/connexion.webp" alt="Page de connexion de l'administration : logo du club et bouton Se connecter." width="1920" height="1200" loading="lazy" />
-    <figcaption>La porte d'entrée de l'administration.</figcaption>
-  </figure>
   <h3>Première fois</h3>
   <p>On n'ouvre pas soi-même un compte : un responsable du club vous <strong>invite</strong>. Vous recevez un e-mail ; cliquez sur le lien, le site vous demande alors de choisir votre mot de passe. C'est fait, vous pouvez vous connecter.</p>
   <h3>Mot de passe oublié</h3>
   <p>Sur la fenêtre de connexion, cliquez sur « Forgot password? » et suivez le lien reçu par e-mail.</p>
-  <h3>Message « Git Gateway Error »</h3>
-  <p>Votre ancienne connexion est restée en mémoire dans le navigateur. Ouvrez l'administration dans une <strong>fenêtre de navigation privée</strong> et reconnectez-vous, ou videz le cache du navigateur.</p>
+  <h3>Si la connexion ne fonctionne plus</h3>
+  <p>Déconnectez-vous, puis reconnectez-vous avec votre compte du club.</p>
   <h3>Le guide, à tout moment</h3>
-  <p>Une fois connecté, le bouton vert <strong>Guide</strong>, en haut à droite de l'administration, rouvre cette page. Le bouton <strong>Commandes</strong>, juste à côté, ouvre les commandes de la boutique.</p>
+  <p>Sur l’accueil de l’administration, le lien <strong>Guide</strong> rouvre cette page. Le lien <strong>Suivre les commandes</strong> se trouve dans la rubrique Boutique.</p>
 </section>
 
 <section id="rubriques" class="wrap">
   <p class="eyebrow">03</p>
   <h2>Les rubriques</h2>
-  <p>Une fois connecté, la colonne de gauche liste les rubriques du site. Cliquez sur l'une d'elles pour voir son contenu, ou sur le bouton vert en haut à droite pour en ajouter.</p>
-  <figure>
-    <img src="img/rubriques.webp" alt="Écran principal : la liste des rubriques à gauche, les actualités au centre et le bouton « + une actualité »." width="1920" height="1200" loading="lazy" />
-    <figcaption>L'écran principal, rubrique Actualités ouverte.</figcaption>
-  </figure>
+  <p>L’accueil de l’administration regroupe les raccourcis par tâche. Les liens ouvrent directement la bonne fiche ou la liste où vous pouvez choisir un contenu. Le bouton vert de la liste permet d’ajouter une fiche.</p>
   <table>
     <thead><tr><th scope="col">Rubrique</th><th scope="col">Ce qu'on y fait</th></tr></thead>
     <tbody>
@@ -221,38 +225,35 @@ td{color:var(--fg-2)}
       <tr><td>Boutique</td><td>Les ventes : équipements, adhésions, stages, tournois, buvette.</td></tr>
       <tr><td>Galerie</td><td>Les albums photo : un par tournoi, match, stage ou soirée.</td></tr>
       <tr><td>Agenda</td><td>Les événements du club : tournois, stages, assemblée générale, soirées.</td></tr>
-      <tr><td>Réglages</td><td>La boutique ouverte ou en pause (voir la partie 9), et une fois par saison les poules FFVolley suivies (voir la partie 8).</td></tr>
+      <tr><td>Minibus</td><td>Le planning des réservations, les photos du véhicule et le contrat type.</td></tr>
+      <tr><td>Réglages</td><td>L’ouverture de la boutique et les poules FFVolley suivies pour la saison.</td></tr>
     </tbody>
   </table>
-  <p class="discret">Les commandes payées ne sont pas une rubrique : elles ont leur propre page, voir la partie 10.</p>
+  <p class="discret">Les commandes payées se consultent dans <a href="#commandes">Suivre les commandes</a>.</p>
 </section>
 
 <section id="publier" class="wrap">
   <p class="eyebrow">04</p>
-  <h2>Publier, modifier, supprimer</h2>
-  <p>Toutes les rubriques fonctionnent de la même façon.</p>
+  <h2>Modifier et mettre en ligne</h2>
+  <p>Utilisez ce parcours pour modifier les contenus des pages.</p>
   <ul>
-    <li><strong>Ajouter</strong> : bouton foncé en haut de la rubrique (« + une actualité », « + une vente »…).</li>
+    <li><strong>Ajouter une fiche</strong> ouvre un formulaire vide depuis la liste.</li>
     <li><strong>Modifier</strong> : cliquez sur l'élément dans la liste.</li>
-    <li><strong>Enregistrer</strong> : bouton <strong>Publier</strong> en haut, puis <strong>Publier maintenant</strong>. Malgré son nom, ce bouton enregistre seulement : le site ne change pas encore.</li>
-    <li><strong>Mettre en ligne</strong> : quand toutes vos modifications sont enregistrées, bouton vert <strong>Mettre en ligne</strong> en haut de l'administration, puis <strong>OK</strong>. Le site est à jour deux à trois minutes plus tard, avec tout ce qui a été enregistré.</li>
-    <li><strong>Supprimer</strong> : bouton <strong>Supprimer l'entrée</strong> en haut d'un élément ouvert.</li>
+    <li><strong>Enregistrer</strong> se trouve sous le formulaire. Vous pouvez ensuite passer à une autre rubrique.</li>
+    <li><strong>Mettre en ligne</strong> : revenez à <strong>Accueil admin</strong>, puis utilisez le bouton <strong>Mettre en ligne</strong> dans le bloc de publication. Confirmez une fois pour envoyer l’ensemble des fiches enregistrées.</li>
+    <li>Pour retirer une fiche, cliquez sur <strong>Supprimer</strong> sous le formulaire, puis confirmez.</li>
   </ul>
-  <p>Le formulaire est à gauche, l'<strong>aperçu</strong> à droite : il montre à peu près ce que verront les visiteurs. Sous chaque champ, une petite phrase grise explique quoi y mettre.</p>
+  <p>Le formulaire est à gauche et l’<strong>aperçu de la fiche</strong> à droite. Il se met à jour pendant la saisie et reprend la présentation de l’élément sur le site. Sur téléphone, passez de <strong>Formulaire</strong> à <strong>Aperçu du site</strong> avec les boutons en haut de la fiche.</p>
   <div class="note">
-    <p><b>Pas de panique</b></p>
-    <p>Tant que personne n'a cliqué sur Mettre en ligne, rien ne change sur le site. Et ce qui est enregistré le reste : une erreur se rattrape, même une suppression.</p>
+    <p><b>Plusieurs bénévoles peuvent intervenir</b></p>
+    <p>Le récapitulatif <strong>Modifications en attente</strong> regroupe les fiches de tous les bénévoles. Vérifiez la liste avant de mettre en ligne.</p>
   </div>
-  <p class="discret">Sur téléphone, l'aperçu est masqué pour laisser la place au formulaire, et le bouton « Ajout rapide » aussi : chaque rubrique garde son bouton « + … ». Tout le reste fonctionne, sur téléphone comme sur tablette.</p>
 </section>
 
 <section id="actus" class="wrap">
   <p class="eyebrow">05</p>
   <h2>Les actualités</h2>
-  <figure>
-    <img src="img/actualite.webp" alt="Formulaire d'une actualité : titre, date, résumé, photo de une ; l'aperçu de l'article à droite." width="1920" height="1200" loading="lazy" />
-    <figcaption>Une actualité ouverte : le formulaire à gauche, l'aperçu à droite.</figcaption>
-  </figure>
+  <p>Sur l’accueil admin, choisissez <strong>Écrire une actualité</strong>. L’aperçu vous permet de vérifier le résumé, la photo de une et le texte de l’article.</p>
   <ul>
     <li><strong>Titre</strong> court, qui donne envie de lire.</li>
     <li><strong>Date de publication</strong> : les actualités sont classées par cette date, la plus récente en premier.</li>
@@ -268,10 +269,7 @@ td{color:var(--fg-2)}
   <p class="eyebrow">06</p>
   <h2>Les photos de l'accueil</h2>
   <p>Trois à cinq photos qui défilent en grand en haut de la page d'accueil. Ce sont les premières images que voit un visiteur : elles doivent être nettes.</p>
-  <figure>
-    <img src="img/diaporama.webp" alt="Formulaire d'une photo de l'accueil : photo, description, cadrage, luminosité, ordre ; à droite l'aperçu sur ordinateur et sur téléphone, avec un avertissement de taille." width="1920" height="1200" loading="lazy" />
-    <figcaption>À droite, la photo telle qu'elle apparaîtra sur ordinateur et sur téléphone. Le bandeau orange prévient quand la photo est trop petite.</figcaption>
-  </figure>
+  <p>Ouvrez <strong>Photos de l’accueil</strong>. Le volet montre le cadrage sur ordinateur et sur téléphone, et vous avertit si la photo est trop petite.</p>
   <div class="attention">
     <p><b>Attention à la qualité</b></p>
     <p>Il faut une photo d'au moins <strong>1600 pixels de large</strong>, idéalement 2400. Une photo envoyée par <strong>WhatsApp ou Messenger</strong> est réduite et devient floue en grand : demandez le fichier d'origine au photographe (par e-mail, WeTransfer ou clé USB).</p>
@@ -300,10 +298,6 @@ td{color:var(--fg-2)}
   <p class="eyebrow">08</p>
   <h2>Les matchs</h2>
   <p><strong>Les matchs FFVolley arrivent tout seuls</strong> : seniors masculins, seniors féminines, M18 filles et garçons, avec les scores, le détail des sets et le classement de chaque poule. Ne les saisissez pas.</p>
-  <figure>
-    <img src="img/matchs.webp" alt="Rubrique Matchs de l'administration, avec son explication en haut et le bouton « + un match »." width="1920" height="1200" loading="lazy" />
-    <figcaption>La rubrique Matchs ne sert qu'aux rencontres hors FFVolley.</figcaption>
-  </figure>
   <p>La rubrique <strong>Matchs</strong> sert aux autres rencontres : <strong>Ufolep, coupes, matchs amicaux</strong>.</p>
   <ol>
     <li>Avant la rencontre : « + un match », remplissez la date, l'équipe, l'adversaire, domicile ou extérieur. Laissez les scores vides.</li>
@@ -319,7 +313,7 @@ td{color:var(--fg-2)}
     <li>Sur <span class="adresse">ffvbbeach.org</span>, ouvrez les résultats de la ligue (ou de la fédération pour une équipe en national), puis le <strong>calendrier de la poule</strong> de l'équipe.</li>
     <li>Copiez l'adresse de cette page, dans la barre d'adresse du navigateur. Elle ressemble à <span class="adresse">…vbspo_calendrier.php?saison=2027/2028&amp;codent=LICE&amp;poule=PNM</span></li>
     <li>Dans l'administration, rubrique <strong>Réglages</strong>, ouvrez <strong>Matchs FFVolley : saison et poules</strong> et collez l'adresse dans la ligne de l'équipe. Une nouvelle équipe engagée ? « Ajouter une équipe ». Une équipe qui ne joue plus en FFVolley ? Supprimez sa ligne.</li>
-    <li>Publiez, puis <strong>Mettre en ligne</strong> : trois minutes plus tard, la page Matchs montre la nouvelle saison.</li>
+    <li>Enregistrez la fiche, puis cliquez sur <strong>Mettre en ligne</strong> depuis l’accueil admin. La page Matchs reprend les nouvelles poules à la fin de la construction.</li>
   </ol>
 </section>
 
@@ -327,10 +321,6 @@ td{color:var(--fg-2)}
   <p class="eyebrow">09</p>
   <h2>La boutique</h2>
   <p>Une <strong>vente</strong>, c'est l'équivalent d'un formulaire HelloAsso : la boutique textile, une adhésion, un stage, un tournoi, la buvette. Le visiteur choisit sur le site, paie sur HelloAsso, et revient sur le site.</p>
-  <figure>
-    <img src="img/boutique.webp" alt="Formulaire d'une vente : nom, rayon, description, visuel, date et horaires, lieu, dates d'ouverture et de fermeture ; à droite l'aperçu." width="1920" height="1200" loading="lazy" />
-    <figcaption>Le formulaire d'une vente, ici le stage de la Toussaint.</figcaption>
-  </figure>
   <h3>Créer une vente</h3>
   <ul>
     <li><strong>Nom</strong> et <strong>rayon</strong> (équipements, adhésions, stages, tournois, buvette).</li>
@@ -361,21 +351,31 @@ td{color:var(--fg-2)}
   <h3>Une vente terminée</h3>
   <p>Le soir du dernier jour pour commander, la vente disparaît de la boutique, mais elle reste dans l'administration avec ses commandes.</p>
   <ul>
-    <li><strong>Rouvrir la même vente</strong> (la prolonger de quelques jours) : changez ses dates et publiez.</li>
-    <li><strong>Une nouvelle édition</strong> (le tournoi de l'an prochain, le stage des prochaines vacances) : ouvrez l'ancienne vente, cliquez sur le bouton <strong>Publiée</strong> en haut, puis <strong>Dupliquer</strong>, puis <strong>changez le nom</strong> et les dates. La copie repart avec toutes ses places et ses propres commandes. Ne rouvrez pas l'ancienne : ses commandes de l'an passé compteraient encore dans les places.</li>
+    <li><strong>Rouvrir la même vente</strong> (la prolonger de quelques jours) : changez ses dates, enregistrez puis mettez en ligne.</li>
+    <li><strong>Une nouvelle édition</strong> (le tournoi de l'an prochain, le stage des prochaines vacances) : ouvrez l’ancienne vente, choisissez <strong>Dupliquer</strong> dans le menu en haut de la fiche, puis <strong>changez le nom</strong> et les dates. La copie repart avec toutes ses places et ses propres commandes.</li>
   </ul>
   <h3>Mettre la boutique en pause</h3>
-  <p>Rubrique <strong>Réglages</strong>, <strong>Boutique : ouverte ou en pause</strong> : éteignez l'interrupteur <strong>Boutique ouverte</strong> et publiez. La boutique sort du menu, ses pages annoncent « bientôt » et plus aucune commande n'est possible. Le champ <strong>En attendant</strong> envoie les visiteurs sur la page HelloAsso du club. Les ventes ne bougent pas : rallumez l'interrupteur et publiez, tout revient.</p>
+  <p>Depuis l’accueil admin, ouvrez <strong>Ouverture de la boutique</strong>. Éteignez l’interrupteur <strong>Boutique ouverte</strong>, enregistrez, puis mettez en ligne. La page annonce la prochaine ouverture et les commandes sont suspendues. Le champ <strong>En attendant</strong> peut renvoyer les visiteurs vers la page HelloAsso du club. Pour rouvrir, rallumez l’interrupteur, enregistrez puis mettez en ligne.</p>
   <div class="attention">
     <p><b>Une vente, un seul endroit</b></p>
     <p>Quand une vente est sur le site et la boutique ouverte, fermez le formulaire HelloAsso correspondant : sinon on peut commander des deux côtés, et les places d'un stage seraient vendues deux fois. Pendant la pause, au contraire, laissez-les ouverts : c'est là que le site envoie les visiteurs.</p>
   </div>
 </section>
 
-<section id="commandes" class="wrap">
+<section id="minibus" class="wrap">
   <p class="eyebrow">10</p>
+  <h2>Le minibus</h2>
+  <ol>
+    <li>Dans <strong>Planning et réservations</strong>, indiquez les dates et horaires, puis choisissez le type de blocage. Cochez <strong>Bloquer des journées entières</strong> pour réserver des jours complets. L’aperçu indique ce que le public verra pour les dates saisies.</li>
+    <li>Le site affiche <strong>Réservé</strong> dès l’enregistrement de la réservation. Les détails internes restent dans l’administration. Utilisez <strong>Modifier</strong> ou <strong>Libérer</strong> depuis la liste des dates bloquées.</li>
+    <li>Dans <strong>Photos et contrat</strong>, ajoutez les photos et le contrat vierge en PDF. Vérifiez l’aperçu, enregistrez la fiche, puis intégrez-la à la prochaine mise en ligne groupée.</li>
+  </ol>
+</section>
+
+<section id="commandes" class="wrap">
+  <p class="eyebrow">11</p>
   <h2>Les commandes payées</h2>
-  <p>Elles se consultent sur une page à part : le bouton <strong>Commandes</strong>, en haut de l'administration à côté du Guide, l'ouvre dans un nouvel onglet. Son adresse : celle du site suivie de <span class="adresse">/admin/commandes.html</span>. Connectez-vous avec le même compte que l'administration.</p>
+  <p>Dans la rubrique Boutique de l’accueil admin, cliquez sur <strong>Suivre les commandes</strong>. Connectez-vous avec votre compte d’administration si le site vous le demande.</p>
   <figure>
     <img src="img/commandes.webp" alt="Page Commandes : choix de la vente, total à commander par article et taille, puis la liste des commandes payées avec une case Remis." width="1920" height="1200" loading="lazy" />
     <figcaption>Ici des commandes d'exemple. En ligne, la page montre les vraies commandes.</figcaption>
@@ -397,7 +397,7 @@ td{color:var(--fg-2)}
 </section>
 
 <section id="autres" class="wrap">
-  <p class="eyebrow">11</p>
+  <p class="eyebrow">12</p>
   <h2>Équipes, partenaires, textes</h2>
   <ul>
     <li><strong>Équipes</strong> : en début de saison, mettez à jour les créneaux, le coach, le tarif et la photo. L'effectif (joueurs, postes, numéros) est facultatif.</li>
@@ -410,10 +410,10 @@ td{color:var(--fg-2)}
 </section>
 
 <section id="regles" class="wrap">
-  <p class="eyebrow">12</p>
+  <p class="eyebrow">13</p>
   <h2>Les bons réflexes</h2>
   <ul>
-    <li><strong>Regroupez vos modifications</strong> avant de cliquer sur Mettre en ligne : une vingtaine de mises en ligne par mois, pas plus.</li>
+    <li><strong>Regroupez vos modifications</strong> avant de cliquer sur Mettre en ligne.</li>
     <li><strong>Des photos d'origine</strong>, jamais passées par WhatsApp ou Messenger.</li>
     <li><strong>Demandez l'accord</strong> avant de publier la photo ou le nom d'un enfant.</li>
     <li><strong>Pas de données personnelles</strong> dans une actualité : ni téléphone ni adresse de particulier.</li>
@@ -424,7 +424,7 @@ td{color:var(--fg-2)}
 </main>
 
 <footer class="wrap pied">
-  Bourges Volley-Ball · Guide de l'administration · Mis à jour en octobre 2026
+  Bourges Volley-Ball · Guide de l’administration · Décembre 2026
 </footer>
 </body>
 </html>

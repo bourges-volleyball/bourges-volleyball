@@ -15,7 +15,7 @@ const { actus = [] } = Astro.props;
 const PHOTOS = (await diaporama()).map((p) => ({
   img: p.data.photo,
   alt: p.data.alt,
-  // Reglages choisis dans l'administration, avec l'apercu (public/admin/index.html)
+  // Réglages modifiables depuis l’administration du site.
   classes: [`cadrage-${p.data.cadrage}`, `lum-${p.data.luminosite}`],
 }));
 // Textes du haut de l'accueil : src/content/pages/accueil.md

@@ -10,7 +10,6 @@
     "maj:ffvb": "node scripts/ffvb.mjs",
     "maj:ufolep": "node scripts/ufolep.mjs",
     "test": "node --test netlify/lib/*.test.mjs",
-    "admin": "npx -y decap-server",
     "prebuild": "node -e \"require('fs').rmSync('node_modules/.astro/data-store.json',{force:true})\"",
     "predev": "node -e \"require('fs').rmSync('node_modules/.astro/data-store.json',{force:true})\""
   },
@@ -20,6 +19,8 @@
     "@fontsource/barlow-condensed": "^5.3.0",
     "@fontsource/barlow-semi-condensed": "^5.3.0",
     "@netlify/blobs": "^10.7.13",
-    "astro": "^7.3.2"
+    "astro": "^7.3.2",
+    "js-yaml": "^4.3.3",
+    "markdown-it": "^14.3.3"
   }
 }

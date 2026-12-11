@@ -131,7 +131,7 @@ const tarifs = [
 
 <script>
   import {
-    aujourdHuiMinibus, decalerJourMinibus, heureMinibus, horaireMinibusValide, jourMinibus, maintenantMinibus,
+    aujourdHuiMinibus, creneauxMinibus, heureMinibus, horaireMinibusValide, jourMinibus, jourMinibusReserve, maintenantMinibus,
   } from "../lib/dates-minibus.mjs";
 
   const calendrier = document.querySelector<HTMLElement>("#planning-minibus")!;
@@ -158,29 +158,14 @@ const tarifs = [
   let jourChoisi = "";
   let occupations: { debut: string; fin: string }[] = [];
 
-  function creneaux(jour: string) {
-    const ouverture = `${jour}T00:00`;
-    const fermeture = `${decalerJourMinibus(jour, 1)}T00:00`;
-    return occupations
-      .filter((o) => o.debut < fermeture && o.fin > ouverture)
-      .map((o) => ({
-        de: o.debut > ouverture ? heureMinibus(o.debut) : "00 h 00",
-        a: o.fin < fermeture ? heureMinibus(o.fin) : "24 h 00",
-      }));
-  }
-
-  function entier(reserves: { de: string; a: string }[]) {
-    return reserves.some(({ de, a }) => de === "00 h 00" && a === "24 h 00");
-  }
-
   function consulter(jour: string, reserves: { de: string; a: string }[], bouton: HTMLButtonElement) {
     jourChoisi = jour;
     jours.querySelector('[aria-pressed="true"]')?.setAttribute("aria-pressed", "false");
     bouton.setAttribute("aria-pressed", "true");
     const resume = reserves.map(({ de, a }) => `Réservé de ${de} à ${a}`).join(" · ");
-    const message = entier(reserves) ? "Réservé toute la journée" : resume || "Libre toute la journée";
+    const message = jourMinibusReserve(reserves) ? "Réservé toute la journée" : resume || "Libre toute la journée";
     horaires.textContent = `${jourMinibus(jour)} — ${message}`;
-    choisirJour.hidden = entier(reserves);
+    choisirJour.hidden = jourMinibusReserve(reserves);
   }
 
   function reglerRetour() {
@@ -213,13 +198,13 @@ const tarifs = [
           const statut = document.createElement("span");
           const dansPeriode = jour >= debut && jour <= fin;
           if (dansPeriode) {
-            const reserves = creneaux(jour);
+            const reserves = creneauxMinibus(jour, occupations);
             statut.textContent = reserves.length ? "Réservé" : "Libre";
-            caseJour.dataset.statut = entier(reserves) ? "reserve" : reserves.length ? "partiel" : "libre";
+            caseJour.dataset.statut = jourMinibusReserve(reserves) ? "reserve" : reserves.length ? "partiel" : "libre";
             const bouton = document.createElement("button");
             bouton.type = "button";
             bouton.setAttribute("aria-pressed", "false");
-            const precision = reserves.length && !entier(reserves) ? "Horaires réservés" : statut.textContent;
+            const precision = reserves.length && !jourMinibusReserve(reserves) ? "Horaires réservés" : statut.textContent;
             bouton.setAttribute("aria-label", `${jourMinibus(jour)}, ${precision}`);
             bouton.append(numero, statut);
             bouton.addEventListener("click", () => consulter(jour, reserves, bouton));

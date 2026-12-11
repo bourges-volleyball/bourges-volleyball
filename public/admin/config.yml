@@ -3,39 +3,19 @@
 # un champ ajoute ici sans y etre declare la-bas sera ignore par le site.
 
 backend:
-  name: git-gateway
   branch: main
-
-# Permet d'essayer l'administration sur son ordinateur, sans deployer.
-# Decap ignore ce reglage des que le site n'est plus sur localhost :
-# en ligne, c'est toujours git-gateway et Netlify Identity qui s'appliquent.
-# Pour l'utiliser : npm run admin (dans un terminal) puis npm run dev.
-local_backend: true
+  edition: bvb-edition
 
 media_folder: "public/images/uploads"
 public_folder: "/images/uploads"
 
-locale: "fr"
-
-# Logo sur l'ecran de connexion, et lien "Voir le site" en haut de l'interface.
-logo_url: "/images/logo-bvb.png"
-site_url: "https://www.bourges-volley.fr"
-
-# "Publier" enregistre la modification (une version dans Git, rien n'est
-# perdu) sans reconstruire le site : voir "ignore" dans netlify.toml. Le site
-# se met a jour d'un coup avec le bouton "Mettre en ligne" de la barre du haut.
-# (Le flux editorial a brouillons creait une branche et un apercu Netlify par
-# article : plus de credits, et pas de publication groupee.)
-publish_mode: simple
-
-# label_singular : avec article pour une rubrique (« + une actualité »), sans
-# article pour une liste dans une fiche, que Decap affiche « 1 article » et
-# « Ajouter article » (avec un article, on lisait « 1 un article »).
+# label_singular : avec article (« une actualité ») pour les collections.
 collections:
   - name: "actus"
     label: "Actualités"
     label_singular: "une actualité"
     folder: "src/content/actus"
+    preview_path: "actus/{{slug}}/"
     create: true
     slug: "{{slug}}"
     summary: "{{titre}} - {{date}}"
@@ -72,6 +52,7 @@ collections:
           label: "C'est une affiche",
           widget: "boolean",
           default: false,
+          required: false,
           hint: "Cochée, l'image n'est jamais recadrée : elle apparaît en entier, et s'ouvre en grand d'un clic dans l'article.",
         }
       - name: "photos"
@@ -90,6 +71,7 @@ collections:
           label: "Brouillon",
           widget: "boolean",
           default: false,
+          required: false,
           hint: "Cochée, l'article n'apparaît pas sur le site.",
         }
       - { name: "body", label: "Texte", widget: "markdown" }
@@ -99,6 +81,7 @@ collections:
     label_singular: "une photo"
     description: "Les photos qui défilent en haut de la page d'accueil. Trois à cinq photos, format paysage, 1600 px de large minimum. Le site les assombrit lui-même pour que le texte reste lisible."
     folder: "src/content/diaporama"
+    preview_path: "/"
     create: true
     identifier_field: "alt"
     slug: "{{slug}}"
@@ -172,6 +155,7 @@ collections:
       - name: "accueil"
         label: "Accueil : texte du haut"
         file: "src/content/pages/accueil.md"
+        preview_path: "/"
         fields:
           - { name: "bandeau", label: "Bandeau blanc au-dessus du titre", widget: "string" }
           - { name: "titre", label: "Titre, 1re ligne", widget: "string", hint: "Court : le titre s'affiche en très grand." }
@@ -182,6 +166,7 @@ collections:
       - name: "ecoles-de-sport"
         label: "Écoles de sport de la Ville"
         file: "src/content/pages/ecoles-de-sport.md"
+        preview_path: "nous-rejoindre/"
         fields:
           - { name: "titre", label: "Titre de la rubrique", widget: "string" }
           - { name: "intro", label: "Présentation", widget: "text" }
@@ -202,6 +187,7 @@ collections:
       - name: "le-club"
         label: "Le club : histoire et palmarès"
         file: "src/content/pages/le-club.md"
+        preview_path: "le-club/"
         fields:
           - { name: "surtitre", label: "Petit texte au-dessus du titre", widget: "string" }
           - { name: "intro", label: "Présentation du club", widget: "text" }
@@ -239,6 +225,7 @@ collections:
     label: "Équipes"
     label_singular: "une équipe"
     folder: "src/content/equipes"
+    preview_path: "equipes/{{slug}}/"
     create: true
     slug: "{{slug}}"
     summary: "{{nom}} - {{niveau}}"
@@ -275,7 +262,7 @@ collections:
           widget: "string",
           hint: "Exemple : Prénationale, Régionale, Championnat départemental.",
         }
-      - { name: "federation", label: "Fédération", widget: "select", options: ["FFVolley", "UFOLEP"], default: "FFVolley" }
+      - { name: "federation", label: "Fédération", widget: "select", options: ["FFVolley", "UFOLEP"], default: "FFVolley", required: false }
       - name: "creneaux"
         label: "Créneaux d'entraînement"
         label_singular: "créneau"
@@ -339,6 +326,7 @@ collections:
     label_singular: "un match"
     description: "Les matchs FFVolley (seniors et M18) arrivent tout seuls, avec leurs scores et le classement : ne les saisissez pas ici. Cette rubrique sert aux autres : Ufolep, coupes, amicaux, tournois. Rouvrez le match après la rencontre pour ajouter le score."
     folder: "src/content/matchs"
+    preview_path: "matchs/"
     create: true
     slug: "{{year}}-{{month}}-{{day}}-{{adversaire}}"
     summary: "{{date}} - {{adversaire}}"
@@ -389,6 +377,7 @@ collections:
     label: "Partenaires"
     label_singular: "un partenaire"
     folder: "src/content/partenaires"
+    preview_path: "partenaires/"
     create: true
     slug: "{{slug}}"
     summary: "{{nom}} - {{niveau}}"
@@ -425,7 +414,7 @@ collections:
           pattern: ["^https?://", "L'adresse doit commencer par https://"],
           hint: "L'adresse du site du partenaire, en entier (https://...). Rempli, le logo devient cliquable et ouvre son site dans un nouvel onglet.",
         }
-      - { name: "ordre", label: "Ordre", widget: "number", value_type: "int", default: 10 }
+      - { name: "ordre", label: "Ordre", widget: "number", value_type: "int", default: 10, required: false }
 
   # Une fiche par vente, comme un formulaire HelloAsso. Le site prend la
   # commande, HelloAsso n'encaisse que le paiement. Les commandes payees se
@@ -433,8 +422,9 @@ collections:
   - name: "boutique"
     label: "Boutique"
     label_singular: "une vente"
-    description: "Tout ce qui se paie sur le site : équipements, adhésions, stages, tournois, buvette. Les commandes payées se consultent avec le bouton Commandes, en haut de l'administration."
+    description: "Gérez les équipements, adhésions, stages, tournois et la buvette. Pour les commandes payées, utilisez « Suivre les commandes » sur l’accueil admin."
     folder: "src/content/boutique"
+    preview_path: "boutique/{{slug}}/"
     create: true
     slug: "{{slug}}"
     identifier_field: "nom"
@@ -493,6 +483,7 @@ collections:
           label: "Demander le nom de chaque participant",
           widget: "boolean",
           default: false,
+          required: false,
           hint: "À cocher pour une adhésion, un stage ou un tournoi : chaque place achetée demande le nom et le prénom de la personne, puis les questions ci-dessous.",
         }
       - name: "questions"
@@ -590,6 +581,7 @@ collections:
     label_singular: "un album"
     description: "Un album par événement : tournoi, match, stage, soirée. Les albums s'affichent sur la page Galerie, le plus récent en premier."
     folder: "src/content/galerie"
+    preview_path: "galerie/{{slug}}/"
     create: true
     slug: "{{year}}-{{month}}-{{slug}}"
     summary: "{{date}} - {{titre}}"
@@ -619,6 +611,7 @@ collections:
     label_singular: "un événement"
     description: "Les rendez-vous du club : tournois, stages, assemblée générale, soirées, repas. Pas les matchs : ils sont sur la page Matchs. Un événement passé disparaît tout seul de l'agenda."
     folder: "src/content/evenements"
+    preview_path: "agenda/"
     create: true
     slug: "{{slug}}"
     summary: "{{date}} - {{titre}}"
@@ -671,11 +664,11 @@ collections:
   - name: "reglages"
     label: "Réglages"
     description: "L'ouverture de la boutique, et les poules FFVolley à revoir une fois par saison, en septembre."
-    editor: { preview: false }
     files:
       - name: "minibus"
         label: "Minibus : photos et contrat"
         file: "src/content/parametres/minibus.json"
+        preview_path: "minibus/"
         fields:
           - name: "photos"
             label: "Photos du minibus"
@@ -690,12 +683,14 @@ collections:
       - name: "boutique"
         label: "Boutique : ouverte ou en pause"
         file: "src/data/boutique.json"
+        preview_path: "boutique/"
         fields:
           - { name: "ouverte", label: "Boutique ouverte", widget: "boolean", default: false, hint: "Interrupteur éteint, la boutique est en pause : elle disparaît du menu, ses pages annoncent son ouverture prochaine et aucune commande n'est possible. Les ventes restent dans la rubrique Boutique, prêtes à rouvrir." }
           - { name: "lien", label: "En attendant : page HelloAsso du club", widget: "string", required: false, pattern: ["^https://", "L'adresse doit commencer par https://"], hint: "Pendant la pause, un bouton « Aller sur HelloAsso » y envoie les visiteurs, et le bouton « S'inscrire » de la page Nous rejoindre aussi." }
       - name: "ffvb"
         label: "Matchs FFVolley : saison et poules"
         file: "src/data/ffvb-poules.json"
+        preview_path: "matchs/"
         fields:
           - name: "poules"
             label: "Équipes suivies"
