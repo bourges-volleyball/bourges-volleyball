@@ -17,7 +17,7 @@ import "../../styles/global.css";
   <body>
     <main>
       <div class="connexion">
-        <img src="/images/logo-bvb.png" width="56" height="56" alt="Bourges Volley-Ball" />
+        <p class="club">Bourges Volley-Ball</p>
         <h1>Connexion à l’administration</h1>
         <p>Identifiez-vous avec votre compte d’administration du club.</p>
         <button id="admin-connexion" class="btn" type="button" disabled><span>Se connecter</span></button>
@@ -34,9 +34,23 @@ import "../../styles/global.css";
 </html>
 
 <style>
-  main { display: grid; min-height: 100svh; place-items: center; padding: 1.25rem; }
-  .connexion { width: min(100%, 30rem); padding: clamp(1.25rem, 5vw, 2.5rem); background: var(--noir-2); border: 1px solid var(--hair); }
-  .connexion img { filter: invert(1); mix-blend-mode: screen; margin-bottom: 1rem; }
+  main {
+    position: relative; isolation: isolate; display: grid; min-height: 100svh;
+    place-items: center; padding: 1.25rem; overflow: hidden;
+  }
+  main::before {
+    content: ""; position: absolute; z-index: -1; pointer-events: none;
+    top: 50%; left: 50%; translate: -50% -50%;
+    width: min(105vw, 48rem); aspect-ratio: 1;
+    background: url("/images/logo-bvb.png") center / contain no-repeat;
+    filter: invert(1); opacity: .20;
+    mask-image: radial-gradient(ellipse at center, #000 32%, rgb(0 0 0 / .8) 52%, transparent 76%);
+  }
+  .connexion {
+    width: min(100%, 30rem); padding: clamp(1.25rem, 5vw, 2.5rem);
+    background: color-mix(in srgb, var(--noir-2) 85%, transparent); border: 1px solid var(--hair);
+  }
+  .connexion .club { margin: 0 0 .45rem; color: var(--signal); font-weight: 600; }
   h1 { font-size: clamp(2.1rem, 6vw, 3.2rem); }
   p { color: var(--fg-2); }
   #admin-etat:empty { display: none; }

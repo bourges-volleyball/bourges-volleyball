@@ -5,7 +5,7 @@ intro: >-
   passer, quelqu’un pour conclure. Un club tient exactement de la même manière — joueurs, coachs,
   arbitres, parents et bénévoles. Le Bourges Volley-Ball fait vivre ce sport dans le Cher depuis
   plus de quarante ans, en compétition comme en loisir. Convivialité, esprit d’équipe, formation et
-  performance : ce sont les maîtres mots du club. 
+  performance : ce sont les maîtres mots du club.
 chiffres:
   - valeur: '162'
     legende: licenciés en 2021-2022
