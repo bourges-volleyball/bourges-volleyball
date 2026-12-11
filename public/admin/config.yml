@@ -673,6 +673,20 @@ collections:
     description: "L'ouverture de la boutique, et les poules FFVolley à revoir une fois par saison, en septembre."
     editor: { preview: false }
     files:
+      - name: "minibus"
+        label: "Minibus : photos et contrat"
+        file: "src/content/parametres/minibus.json"
+        fields:
+          - name: "photos"
+            label: "Photos du minibus"
+            label_singular: "photo"
+            widget: "list"
+            required: false
+            max: 8
+            fields:
+              - { name: "photo", label: "Photo", widget: "image", media_library: { config: { max_file_size: 6000000 } } }
+              - { name: "legende", label: "Description de la photo", widget: "string", hint: "Par exemple Vue arrière et coffre du minibus." }
+          - { name: "contrat", label: "Contrat type (PDF)", widget: "file", required: false, hint: "Déposez le modèle vierge destiné aux associations." }
       - name: "boutique"
         label: "Boutique : ouverte ou en pause"
         file: "src/data/boutique.json"

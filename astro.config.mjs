@@ -8,7 +8,7 @@ import sitemap from "@astrojs/sitemap";
 // sans www y renvoie). Ailleurs, l'adresse definitive.
 export default defineConfig({
   site: process.env.URL ?? "https://www.bourges-volley.fr",
-  integrations: [sitemap()],
+  integrations: [sitemap({ filter: (page) => !new URL(page).pathname.startsWith("/admin/") })],
   // Le CSP HTTP de Netlify autorise les scripts du site via leur URL.
   vite: { build: { assetsInlineLimit: (fichier) => fichier.endsWith(".js") ? false : undefined } },
   // Pas de coloration de code (Shiki) : inutile ici, et ses styles en ligne

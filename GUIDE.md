@@ -181,6 +181,26 @@ mis le site en ligne.
 Chaque enregistrement publie le site automatiquement. Comptez une à deux
 minutes avant que la modification soit visible.
 
+### Gérer le minibus
+
+Dans **Admin → Minibus**, choisissez les dates et heures de départ et de retour,
+puis le type de blocage. Les déplacements du club utilisent **BVB prioritaire**.
+Pour les dates sans horaire, cochez **Bloquer des journées entières**. Les neuf
+jours repris du calendrier Excel sont déjà enregistrés de cette manière.
+Le formulaire signale les chevauchements. Pour modifier ou libérer un créneau,
+ouvrez la réservation dans **Dates bloquées**.
+
+Le calendrier public couvre les six prochains mois. Les créneaux bloqués
+apparaissent immédiatement comme « Réservé ». Les associations envoient leur
+demande depuis la page Minibus. Le club confirme et bloque les dates en admin.
+Pour recevoir ces demandes par e-mail, vérifiez dans **Forms → Submission
+notifications** que la boîte du club reçoit les notifications pour le formulaire
+**minibus**, ou pour tous les formulaires.
+
+Dans **Réglages → Minibus : photos et contrat**, déposez les photos du véhicule
+et le PDF du contrat type. Enregistrez avec **Publier**, puis utilisez **Mettre
+en ligne** pour afficher les médias sur la page publique.
+
 ### Essayer l'administration avant la mise en ligne
 
 L'interface fonctionne aussi sur un simple ordinateur, sans Netlify ni compte.

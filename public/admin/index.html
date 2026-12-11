@@ -126,7 +126,9 @@
         :root [class*="AppHeaderSiteLink"] { display: none; }
       }
       @media (max-width: 599px) {
-        .lien-admin { padding: 8px 10px; font-size: 13px; }
+        .liens-admin { gap: 5px; }
+        .lien-admin { padding: 8px 6px; font-size: 12px; }
+        .lien-admin .rond { display: none; }
       }
       /* Telephone : « Ajout rapide » laisse sa place au menu du compte.
          Chaque rubrique garde son propre bouton « + ... ». */
@@ -163,7 +165,8 @@
     </style>
   </head>
   <body>
-    <nav class="liens-admin" aria-label="Commandes et guide">
+    <nav class="liens-admin" aria-label="Outils d’administration">
+      <a class="lien-admin" href="/admin/minibus/"><span>Minibus</span></a>
       <a class="lien-admin" href="/admin/commandes.html" target="_blank" rel="noopener"><span class="rond" aria-hidden="true"><b>€</b></span><span>Commandes<span class="long"> de la boutique</span></span></a>
       <a class="lien-admin" href="/admin/guide/" target="_blank" rel="noopener"><span class="rond" aria-hidden="true"><b>?</b></span><span>Guide<span class="long"> d'utilisation</span></span></a>
       <button type="button" id="mettre-en-ligne" class="lien-admin guide"><span class="rond" aria-hidden="true"><b>↑</b></span><span>Mettre en ligne</span></button>

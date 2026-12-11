@@ -1,0 +1,362 @@
+---
+import "@fontsource/barlow/400.css";
+import "@fontsource/barlow/600.css";
+import "@fontsource/barlow/700.css";
+import "@fontsource/barlow-condensed/800.css";
+import "@fontsource/barlow-semi-condensed/600.css";
+import "../../styles/global.css";
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" href="/images/logo-bvb.png" />
+    <title>Gestion du minibus — Bourges Volley-Ball</title>
+  </head>
+  <body>
+    <main class="wrap">
+      <header class="page-head">
+        <nav aria-label="Minibus"><a href="/admin/">Administration</a><a href="/minibus/">Voir le planning public</a></nav>
+        <h1>Gestion du minibus</h1>
+      </header>
+
+      <p id="etat" role="status">Connexion au planning…</p>
+      <button type="button" class="btn" id="connexion" hidden><span>Se connecter</span></button>
+
+      <div id="gestion" hidden>
+        <section class="panneau" aria-labelledby="titre-reservation">
+          <h2 id="titre-reservation">Ajouter une réservation</h2>
+          <form id="reservation">
+            <label class="passees"><input name="journee" type="checkbox" /> Bloquer des journées entières</label>
+            <div class="periodes">
+              <fieldset>
+                <legend>Départ</legend>
+                <div class="dates">
+                  <label>Date<input type="date" name="debut" required /></label>
+                  <label id="champ-depart">Heure<input type="time" name="heureDebut" required /></label>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend id="titre-retour">Retour</legend>
+                <div class="dates">
+                  <label>Date<input type="date" name="fin" required /></label>
+                  <label id="champ-retour">Heure<input type="time" name="heureFin" required /></label>
+                </div>
+              </fieldset>
+            </div>
+            <label>
+              Type de blocage
+              <select name="type">
+                <option value="location">Location à une association</option>
+                <option value="bvb">BVB prioritaire</option>
+                <option value="indisponible">Indisponibilité (entretien, etc.)</option>
+              </select>
+            </label>
+            <label>
+              Association ou motif (privé, facultatif)
+              <input type="text" name="libelle" maxlength="200" />
+            </label>
+            <div class="actions">
+              <button type="submit" class="btn" id="enregistrer"><span>Bloquer les dates</span></button>
+              <button type="button" class="secondaire" id="annuler" hidden>Annuler la modification</button>
+            </div>
+          </form>
+        </section>
+
+        <aside class="panneau reglages" aria-labelledby="titre-publication">
+          <h2 id="titre-publication">Publication</h2>
+          <p>Le site affiche les six prochains mois. Les créneaux bloqués apparaissent comme « Réservé » dès leur enregistrement.</p>
+          <a class="lien" href="/admin/#/collections/reglages/entries/minibus">Gérer les photos et le contrat</a>
+        </aside>
+
+        <section class="panneau liste" aria-labelledby="titre-liste">
+          <div class="liste-entete">
+            <h2 id="titre-liste">Dates bloquées</h2>
+            <div class="actions">
+              <label class="passees"><input type="checkbox" id="passees" /> Afficher les dates passées</label>
+              <button type="button" id="actualiser" class="secondaire">Actualiser</button>
+            </div>
+          </div>
+          <ul id="reservations"></ul>
+          <p id="vide" hidden>Aucune réservation sur cette période.</p>
+        </section>
+      </div>
+    </main>
+    <script is:inline src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+  </body>
+</html>
+
+<script>
+  import { decalerJourMinibus, heureMinibus, jourMinibus, maintenantMinibus } from "../../lib/dates-minibus.mjs";
+
+  type TypeReservation = "location" | "bvb" | "indisponible";
+  type Reservation = { id: string; debut: string; fin: string; journee: boolean; type: TypeReservation; libelle: string };
+  type Planning = { reservations: Reservation[]; depuis: string; revision: string | null };
+  type Session = { jwt: () => Promise<string> };
+  type Identite = {
+    currentUser: () => Session | null;
+    on: (evenement: "init" | "login" | "logout", callback: (user: Session | null) => void) => void;
+    open: (mode: "login") => void;
+    close: () => void;
+  };
+  const identite = (window as Window & { netlifyIdentity?: Identite }).netlifyIdentity;
+  const etat = document.querySelector<HTMLElement>("#etat")!;
+  const connexion = document.querySelector<HTMLButtonElement>("#connexion")!;
+  const gestion = document.querySelector<HTMLElement>("#gestion")!;
+  const formulaire = document.querySelector<HTMLFormElement>("#reservation")!;
+  const depart = formulaire.elements.namedItem("debut") as HTMLInputElement;
+  const retour = formulaire.elements.namedItem("fin") as HTMLInputElement;
+  const heureDepart = formulaire.elements.namedItem("heureDebut") as HTMLInputElement;
+  const heureRetour = formulaire.elements.namedItem("heureFin") as HTMLInputElement;
+  const journee = formulaire.elements.namedItem("journee") as HTMLInputElement;
+  const type = formulaire.elements.namedItem("type") as HTMLSelectElement;
+  const libelle = formulaire.elements.namedItem("libelle") as HTMLInputElement;
+  const champDepart = document.querySelector<HTMLElement>("#champ-depart")!;
+  const champRetour = document.querySelector<HTMLElement>("#champ-retour")!;
+  const titreRetour = document.querySelector<HTMLElement>("#titre-retour")!;
+  const titre = document.querySelector<HTMLElement>("#titre-reservation")!;
+  const enregistrer = document.querySelector<HTMLElement>("#enregistrer span")!;
+  const annuler = document.querySelector<HTMLButtonElement>("#annuler")!;
+  const liste = document.querySelector<HTMLUListElement>("#reservations")!;
+  const vide = document.querySelector<HTMLElement>("#vide")!;
+  const passees = document.querySelector<HTMLInputElement>("#passees")!;
+  const actualiser = document.querySelector<HTMLButtonElement>("#actualiser")!;
+  const types = { location: "Location associative", bvb: "BVB prioritaire", indisponible: "Indisponibilité" };
+
+  let planning: Planning | null = null;
+  let edition: Reservation | null = null;
+  let enCours = false;
+  let session: Session | null = null;
+
+  function reglerHeures() {
+    champDepart.hidden = champRetour.hidden = heureDepart.disabled = heureRetour.disabled = journee.checked;
+    titreRetour.textContent = journee.checked ? "Retour inclus" : "Retour";
+  }
+
+  function viderFormulaire() {
+    edition = null;
+    formulaire.reset();
+    reglerHeures();
+    retour.min = depart.min;
+    titre.textContent = "Ajouter une réservation";
+    enregistrer.textContent = "Bloquer les dates";
+    annuler.hidden = true;
+  }
+
+  function saisir(r: Reservation) {
+    if (enCours) return;
+    edition = r;
+    titre.textContent = "Modifier la réservation";
+    enregistrer.textContent = "Enregistrer la modification";
+    annuler.hidden = false;
+    journee.checked = r.journee;
+    depart.value = r.debut.slice(0, 10);
+    retour.min = depart.value;
+    retour.value = r.journee ? decalerJourMinibus(r.fin.slice(0, 10), -1) : r.fin.slice(0, 10);
+    heureDepart.value = r.journee ? "" : r.debut.slice(11);
+    heureRetour.value = r.journee ? "" : r.fin.slice(11);
+    reglerHeures();
+    type.value = r.type;
+    libelle.value = r.libelle;
+    depart.focus();
+  }
+
+  function bouton(texte: string, action: () => void) {
+    const element = document.createElement("button");
+    element.type = "button";
+    element.className = "secondaire";
+    element.textContent = texte;
+    element.addEventListener("click", action);
+    return element;
+  }
+
+  function afficherListe() {
+    if (!planning) return;
+    liste.replaceChildren();
+    const maintenant = maintenantMinibus();
+    for (const r of planning.reservations) {
+      if (!passees.checked && r.fin <= maintenant) continue;
+      const dateDebut = r.debut.slice(0, 10);
+      const dateFin = r.journee ? decalerJourMinibus(r.fin.slice(0, 10), -1) : r.fin.slice(0, 10);
+      const premierJour = jourMinibus(dateDebut);
+      const dernierJour = jourMinibus(dateFin);
+      const periode = r.journee
+        ? (dateDebut === dateFin ? premierJour : `${premierJour} au ${dernierJour}`)
+        : `${premierJour} à ${heureMinibus(r.debut)} → ${dernierJour} à ${heureMinibus(r.fin)}`;
+      const ligne = document.createElement("li");
+      const dates = document.createElement("strong");
+      dates.textContent = periode;
+      const detail = document.createElement("p");
+      detail.textContent = [types[r.type], r.journee ? "Journée entière" : "", r.libelle]
+        .filter(Boolean).join(" · ");
+      const texte = document.createElement("div");
+      texte.append(dates, detail);
+
+      const actions = document.createElement("div");
+      actions.className = "actions";
+      const modifier = bouton("Modifier", () => saisir(r));
+      modifier.setAttribute("aria-label", `Modifier la réservation du ${periode}`);
+      const liberer = bouton("Libérer", () => {
+        if (enCours || !window.confirm(`Libérer la période du ${periode} ?`)) return;
+        appliquer({ operation: "liberer", id: r.id }, "Dates libérées.", () => {
+          if (edition?.id === r.id) viderFormulaire();
+        });
+      });
+      liberer.setAttribute("aria-label", `Libérer la période du ${periode}`);
+      actions.append(modifier, liberer);
+      ligne.append(texte, actions);
+      liste.append(ligne);
+    }
+    vide.hidden = liste.children.length > 0;
+  }
+
+  function afficher(nouveau: Planning) {
+    planning = nouveau;
+    depart.min = nouveau.depuis;
+    retour.min = depart.value || nouveau.depuis;
+    afficherListe();
+    gestion.hidden = false;
+    connexion.hidden = true;
+  }
+
+  function demanderConnexion(message: string) {
+    session = null;
+    planning = null;
+    gestion.hidden = true;
+    liste.replaceChildren();
+    viderFormulaire();
+    connexion.hidden = false;
+    etat.textContent = message;
+  }
+
+  async function appeler(action?: Record<string, unknown>, succes?: string, apres?: () => void) {
+    if (!session || enCours) return;
+    const utilisateur = session;
+    enCours = true;
+    gestion.setAttribute("aria-busy", "true");
+    etat.textContent = action ? "Enregistrement…" : "Chargement…";
+    actualiser.disabled = true;
+    try {
+      const jeton = await utilisateur.jwt();
+      const response = await fetch("/.netlify/functions/minibus?admin=1", {
+        method: action ? "POST" : "GET",
+        headers: { authorization: `Bearer ${jeton}`, "content-type": "application/json" },
+        body: action ? JSON.stringify(action) : undefined,
+      });
+      if (session !== utilisateur) return;
+      if (response.status === 401) {
+        demanderConnexion("Session expirée. Reconnectez-vous pour gérer le planning.");
+        return;
+      }
+      const donnees = await response.json();
+      if (session !== utilisateur) return;
+      if (!response.ok) throw new Error(donnees.erreur);
+      // Une actualisation garde la saisie. Si la réservation a changé, on
+      // réouvre ses valeurs courantes avant d'autoriser une modification.
+      if (!action && edition) {
+        const courante = (donnees as Planning).reservations.find((r) => r.id === edition!.id);
+        if (!courante || JSON.stringify(courante) !== JSON.stringify(edition)) {
+          viderFormulaire();
+          succes = "Le planning a été actualisé. Ouvrez à nouveau la réservation à modifier.";
+        }
+      }
+      afficher(donnees);
+      apres?.();
+      etat.textContent = succes ?? "";
+    } catch (error) {
+      if (session !== utilisateur) return;
+      if (typeof error === "object" && error && "status" in error && [400, 401, 403].includes(Number(error.status))) {
+        demanderConnexion("Session expirée. Reconnectez-vous pour gérer le planning.");
+      } else {
+        etat.textContent = error instanceof Error && !(error instanceof TypeError || error instanceof SyntaxError) && error.message
+          ? error.message
+          : "Impossible de joindre le planning. Réessayez.";
+      }
+    } finally {
+      enCours = false;
+      actualiser.disabled = false;
+      gestion.removeAttribute("aria-busy");
+      if (session && session !== utilisateur) appeler();
+    }
+  }
+
+  function appliquer(action: Record<string, unknown>, message: string, apres?: () => void) {
+    if (planning) appeler({ ...action, revision: planning.revision }, message, apres);
+  }
+
+  depart.addEventListener("change", () => {
+    retour.min = depart.value || depart.min;
+    if (!retour.value || retour.value < depart.value) retour.value = depart.value;
+  });
+  journee.addEventListener("change", reglerHeures);
+  formulaire.addEventListener("submit", (event) => {
+    event.preventDefault();
+    appliquer({
+      operation: "reserver",
+      id: edition?.id,
+      journee: journee.checked,
+      debut: journee.checked ? depart.value : `${depart.value}T${heureDepart.value}`,
+      fin: journee.checked ? retour.value : `${retour.value}T${heureRetour.value}`,
+      type: type.value,
+      libelle: libelle.value,
+    }, "Réservation enregistrée.", viderFormulaire);
+  });
+  annuler.addEventListener("click", viderFormulaire);
+  passees.addEventListener("change", afficherListe);
+  actualiser.addEventListener("click", () => appeler(undefined, "Planning actualisé."));
+
+  if (!identite) {
+    etat.textContent = "La connexion à l’administration est indisponible. Rechargez la page pour réessayer.";
+  } else {
+    function ouvrir(user: Session | null) {
+      if (user && session) return;
+      if (!user) return demanderConnexion("Connectez-vous avec votre compte d’administration du site.");
+      session = user;
+      appeler();
+    }
+    connexion.addEventListener("click", () => identite!.open("login"));
+    identite.on("init", ouvrir);
+    identite.on("login", (user) => {
+      identite.close();
+      ouvrir(user);
+    });
+    identite.on("logout", () => ouvrir(null));
+    const user = identite.currentUser();
+    if (user) ouvrir(user);
+  }
+</script>
+
+<style>
+  main { max-width: 1200px; padding-bottom: 3rem; }
+  nav, .actions, .liste-entete { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; }
+  #etat { min-height: 1.6em; color: var(--fg-2); scroll-margin-top: 1rem; }
+  #gestion { display: grid; align-items: start; gap: 1rem; }
+  @media (min-width: 780px) {
+    #gestion { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+    .liste { grid-column: 1 / -1; }
+  }
+  .panneau { padding: clamp(1rem, 3vw, 1.6rem); background: var(--noir-2); border: 1px solid var(--hair); min-width: 0; }
+  h2 { font-size: 1.9rem; }
+  form { margin-top: 1.1rem; display: grid; gap: .85rem; }
+  .periodes, .dates { display: grid; gap: .65rem; }
+  @media (min-width: 580px) { .periodes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  fieldset { margin: 0; border: 1px solid var(--hair); min-width: 0; padding: .6rem; }
+  legend { padding-inline: .25rem; font-weight: 700; }
+  .dates { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  label { display: block; min-width: 0; }
+  input:not([type="checkbox"]), select { display: block; width: 100%; min-width: 0; margin-top: .2rem; padding: .5rem; border: 1px solid var(--hair); background: var(--noir); color: var(--fg); color-scheme: dark; font: inherit; }
+  button { cursor: pointer; }
+  .secondaire, .liste :global(.secondaire) { background: var(--noir); color: var(--fg); border: 1px solid var(--hair); padding: .45rem .7rem; font: inherit; min-height: 44px; }
+  .secondaire:hover, .liste :global(.secondaire:hover) { border-color: var(--signal); }
+  .reglages p, .panneau :global(li p) { color: var(--fg-2); overflow-wrap: anywhere; }
+  .liste-entete { justify-content: space-between; }
+  .passees { display: flex; align-items: center; gap: .35rem; min-height: 44px; }
+  .passees input { accent-color: var(--signal); }
+  ul { list-style: none; margin: .85rem 0 0; padding: 0; }
+  ul :global(li) { display: flex; flex-wrap: wrap; gap: .5rem 1rem; justify-content: space-between; align-items: center; border-top: 1px solid var(--hair); padding: .8rem 0; }
+  ul :global(li p) { margin: 0; }
+  ul :global(.actions) { display: flex; flex-wrap: wrap; gap: .5rem; }
+</style>

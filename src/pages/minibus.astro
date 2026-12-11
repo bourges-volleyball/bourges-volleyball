@@ -1,0 +1,389 @@
+---
+import Base from "../layouts/Base.astro";
+import medias from "../content/parametres/minibus.json";
+
+const adresseMedia = (valeur: unknown, extensions: RegExp) =>
+  typeof valeur === "string" && valeur.startsWith("/images/uploads/") &&
+  !/[?#\\]/.test(valeur) && !valeur.split("/").includes("..") && extensions.test(valeur);
+const photos = ((medias.photos ?? []) as { photo: string; legende: string }[])
+  .filter(({ photo }) => adresseMedia(photo, /\.(avif|gif|jpe?g|png|webp)$/i));
+const contrat = adresseMedia(medias.contrat, /\.pdf$/i) ? medias.contrat : "";
+const tarifs = [
+  { nom: "Journée", prix: 65, km: 400 },
+  { nom: "Week-end", prix: 120, km: 700 },
+  { nom: "Semaine hors week-end", prix: 300, km: "1 000" },
+];
+---
+
+<Base titre="Minibus" description="Consultez les disponibilités et les tarifs du minibus 9 places du Bourges Volley-Ball, proposé à la location aux associations locales.">
+  <section class="page-head wrap presentation-minibus">
+    <div class="accroche-minibus">
+      <h1>Le minibus du BVB</h1>
+      <p>Besoin d’un minibus 9 places pour un tournoi, un match, un spectacle ou une sortie&nbsp;?</p>
+    </div>
+    <div class="intro-minibus">
+      <p>
+        Les loueurs classiques sont hors de prix.
+        Ils vous obligent à payer le week-end entier quand vous n’en avez besoin que le dimanche.
+      </p>
+      <p>
+        <strong>Le Bourges Volley met son minibus à disposition de toutes les associations locales à un tarif canon.</strong>
+      </p>
+      <p>Entre associations, on s’entraide&nbsp;: un service simple, local et réactif entre acteurs du territoire.</p>
+    </div>
+    <div class="raccourcis">
+      <a class="btn" href="#disponibilites"><span>Voir les disponibilités</span></a>
+      <a class="lien" href="#demande">Demander le minibus</a>
+      {photos.length > 0 && <a class="lien" href="#photos">Voir les photos</a>}
+      {contrat && <a class="lien" href={contrat} download>Télécharger le contrat type (PDF)</a>}
+    </div>
+  </section>
+
+  <div class="section wrap minibus">
+    <section id="disponibilites" aria-labelledby="titre-disponibilites">
+      <div class="section-head"><h2 id="titre-disponibilites">Disponibilités</h2></div>
+      <div class="calendrier">
+        <p id="etat-planning" role="status">Chargement du calendrier…</p>
+        <button id="reessayer-planning" class="navigation" type="button" hidden>Réessayer</button>
+        <noscript><p>Activez JavaScript pour consulter le calendrier ou demandez les disponibilités au club.</p></noscript>
+        <div id="planning-minibus" hidden>
+          <div class="choix-mois">
+            <button type="button" id="mois-precedent" class="navigation fleche" aria-label="Mois précédent">‹</button>
+            <h3 id="mois-affiche" aria-live="polite"></h3>
+            <button type="button" id="mois-suivant" class="navigation fleche" aria-label="Mois suivant">›</button>
+          </div>
+          <table aria-labelledby="titre-disponibilites mois-affiche">
+            <thead>
+              <tr>
+                {["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"].map((jour) => (
+                  <th scope="col" aria-label={jour}>{jour.slice(0, 3)}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody id="jours-minibus"></tbody>
+          </table>
+          <div class="detail-jour" id="detail-jour" tabindex="-1">
+            <p id="horaires-jour" aria-live="polite">Sélectionnez une date pour consulter ses créneaux.</p>
+            <a class="lien" id="choisir-jour" href="#demande" hidden>Choisir cette date</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside aria-labelledby="titre-tarifs">
+      <div class="section-head"><h2 id="titre-tarifs">Tarifs</h2></div>
+      <dl class="tarifs">
+        {tarifs.map(({ nom, prix, km }) => (
+          <div>
+            <dt>{nom}</dt>
+            <dd><strong>{prix} €</strong><span>{km} km inclus</span></dd>
+          </div>
+        ))}
+      </dl>
+    </aside>
+  </div>
+
+  <section class="section wrap" id="demande" aria-labelledby="titre-demande">
+    <div class="section-head"><h2 id="titre-demande">Demander le minibus</h2></div>
+    <form name="minibus" id="demande-minibus" method="POST" action="/minibus/merci/" data-netlify="true" netlify-honeypot="bot-field">
+      <input type="hidden" name="form-name" value="minibus" />
+      <input type="hidden" name="subject" value="Bourges Volley-Ball | Nouvelle demande de location du minibus" />
+      <p hidden><label>Laisser ce champ vide<input name="bot-field" /></label></p>
+      <div class="champs">
+        <label>Nom de l’association<input name="association" autocomplete="organization" required maxlength="160" /></label>
+        <label>Votre nom<input name="contact" autocomplete="name" required maxlength="120" /></label>
+        <label>Votre e-mail<input name="email" type="email" autocomplete="email" required maxlength="254" /></label>
+        <label>Téléphone (facultatif)<input name="telephone" type="tel" autocomplete="tel" maxlength="30" /></label>
+      </div>
+      <div class="champs">
+        <fieldset>
+          <legend>Départ</legend>
+          <div class="dates">
+            <label>Date<input type="date" name="date-depart" id="depart-minibus" required /></label>
+            <label>Heure<input type="time" name="heure-depart" id="heure-depart" required /></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Retour</legend>
+          <div class="dates">
+            <label>Date<input type="date" name="date-retour" id="retour-minibus" required /></label>
+            <label>Heure<input type="time" name="heure-retour" id="heure-retour" required /></label>
+          </div>
+        </fieldset>
+      </div>
+      <p id="etat-demande" role="status"></p>
+      <button type="submit" class="btn"><span>Envoyer ma demande</span></button>
+      <p class="note-formulaire">Le club utilise vos coordonnées pour vous répondre. <a href="/confidentialite/">Données personnelles</a></p>
+    </form>
+  </section>
+
+  {photos.length > 0 && (
+    <section class="section wrap" id="photos" aria-labelledby="titre-photos">
+      <div class="section-head"><h2 id="titre-photos">Photos du minibus</h2></div>
+      <div class="photos">
+        {photos.map(({ photo, legende }) => (
+          <a href={photo}><img src={photo} alt={legende} loading="lazy" decoding="async" /></a>
+        ))}
+      </div>
+    </section>
+  )}
+</Base>
+
+<script>
+  import {
+    aujourdHuiMinibus, decalerJourMinibus, heureMinibus, horaireMinibusValide, jourMinibus, maintenantMinibus,
+  } from "../lib/dates-minibus.mjs";
+
+  const calendrier = document.querySelector<HTMLElement>("#planning-minibus")!;
+  const etat = document.querySelector<HTMLElement>("#etat-planning")!;
+  const reessayer = document.querySelector<HTMLButtonElement>("#reessayer-planning")!;
+  const precedent = document.querySelector<HTMLButtonElement>("#mois-precedent")!;
+  const suivant = document.querySelector<HTMLButtonElement>("#mois-suivant")!;
+  const titre = document.querySelector<HTMLElement>("#mois-affiche")!;
+  const jours = document.querySelector<HTMLTableSectionElement>("#jours-minibus")!;
+  const horaires = document.querySelector<HTMLElement>("#horaires-jour")!;
+  const choisirJour = document.querySelector<HTMLAnchorElement>("#choisir-jour")!;
+  const demande = document.querySelector<HTMLFormElement>("#demande-minibus")!;
+  const depart = document.querySelector<HTMLInputElement>("#depart-minibus")!;
+  const retour = document.querySelector<HTMLInputElement>("#retour-minibus")!;
+  const heureDepart = document.querySelector<HTMLInputElement>("#heure-depart")!;
+  const heureRetour = document.querySelector<HTMLInputElement>("#heure-retour")!;
+  const etatDemande = document.querySelector<HTMLElement>("#etat-demande")!;
+
+  const aujourdhui = aujourdHuiMinibus();
+  const nomMois = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric", timeZone: "UTC" });
+  let debut = "";
+  let fin = "";
+  let mois = "";
+  let jourChoisi = "";
+  let occupations: { debut: string; fin: string }[] = [];
+
+  function creneaux(jour: string) {
+    const ouverture = `${jour}T00:00`;
+    const fermeture = `${decalerJourMinibus(jour, 1)}T00:00`;
+    return occupations
+      .filter((o) => o.debut < fermeture && o.fin > ouverture)
+      .map((o) => ({
+        de: o.debut > ouverture ? heureMinibus(o.debut) : "00 h 00",
+        a: o.fin < fermeture ? heureMinibus(o.fin) : "24 h 00",
+      }));
+  }
+
+  function entier(reserves: { de: string; a: string }[]) {
+    return reserves.some(({ de, a }) => de === "00 h 00" && a === "24 h 00");
+  }
+
+  function consulter(jour: string, reserves: { de: string; a: string }[], bouton: HTMLButtonElement) {
+    jourChoisi = jour;
+    jours.querySelector('[aria-pressed="true"]')?.setAttribute("aria-pressed", "false");
+    bouton.setAttribute("aria-pressed", "true");
+    const resume = reserves.map(({ de, a }) => `Réservé de ${de} à ${a}`).join(" · ");
+    const message = entier(reserves) ? "Réservé toute la journée" : resume || "Libre toute la journée";
+    horaires.textContent = `${jourMinibus(jour)} — ${message}`;
+    choisirJour.hidden = entier(reserves);
+  }
+
+  function reglerRetour() {
+    retour.min = depart.value || aujourdhui;
+    if (!retour.value || retour.value < depart.value) retour.value = depart.value;
+  }
+
+  function afficherMois() {
+    const premier = new Date(`${mois}-01`);
+    const date = new Date(premier);
+    date.setUTCDate(1 - (date.getUTCDay() + 6) % 7);
+    titre.textContent = nomMois.format(premier);
+    precedent.disabled = mois <= debut.slice(0, 7);
+    suivant.disabled = mois >= fin.slice(0, 7);
+    jours.replaceChildren();
+    jourChoisi = "";
+    horaires.textContent = "Sélectionnez une date pour consulter ses créneaux.";
+    choisirJour.hidden = true;
+
+    do {
+      const ligne = jours.insertRow();
+      for (let i = 0; i < 7; i++) {
+        const caseJour = ligne.insertCell();
+        const jour = date.toISOString().slice(0, 10);
+        if (date.getUTCMonth() === premier.getUTCMonth()) {
+          const numero = document.createElement("time");
+          numero.dateTime = jour;
+          numero.textContent = String(date.getUTCDate());
+          if (jour === aujourdhui) numero.setAttribute("aria-current", "date");
+          const statut = document.createElement("span");
+          const dansPeriode = jour >= debut && jour <= fin;
+          if (dansPeriode) {
+            const reserves = creneaux(jour);
+            statut.textContent = reserves.length ? "Réservé" : "Libre";
+            caseJour.dataset.statut = entier(reserves) ? "reserve" : reserves.length ? "partiel" : "libre";
+            const bouton = document.createElement("button");
+            bouton.type = "button";
+            bouton.setAttribute("aria-pressed", "false");
+            const precision = reserves.length && !entier(reserves) ? "Horaires réservés" : statut.textContent;
+            bouton.setAttribute("aria-label", `${jourMinibus(jour)}, ${precision}`);
+            bouton.append(numero, statut);
+            bouton.addEventListener("click", () => consulter(jour, reserves, bouton));
+            caseJour.append(bouton);
+          } else {
+            statut.textContent = "—";
+            caseJour.dataset.statut = "hors-periode";
+            caseJour.append(numero, statut);
+          }
+        } else {
+          caseJour.dataset.statut = "autre-mois";
+        }
+        date.setUTCDate(date.getUTCDate() + 1);
+      }
+    } while (date.getUTCMonth() === premier.getUTCMonth());
+  }
+
+  function changerMois(delta: number) {
+    const cible = new Date(`${mois}-01`);
+    cible.setUTCMonth(cible.getUTCMonth() + delta);
+    mois = cible.toISOString().slice(0, 7);
+    afficherMois();
+  }
+
+  precedent.addEventListener("click", () => changerMois(-1));
+  suivant.addEventListener("click", () => changerMois(1));
+  choisirJour.addEventListener("click", () => {
+    depart.value = jourChoisi;
+    reglerRetour();
+    etatDemande.textContent = "";
+  });
+  depart.min = retour.min = aujourdhui;
+  depart.addEventListener("change", reglerRetour);
+  demande.addEventListener("input", () => { etatDemande.textContent = ""; });
+  demande.addEventListener("submit", (event) => {
+    const de = `${depart.value}T${heureDepart.value}`;
+    const a = `${retour.value}T${heureRetour.value}`;
+    let message = "";
+    if (!horaireMinibusValide(de) || !horaireMinibusValide(a)) {
+      message = "Vérifiez les dates et les horaires, notamment lors du changement d’heure.";
+    } else if (de < maintenantMinibus() || a <= de) {
+      message = "Choisissez un départ à venir et un retour après le départ.";
+    } else if (occupations.some((o) => o.debut < a && o.fin > de)) {
+      message = "Cette période comprend un créneau réservé. Choisissez d’autres horaires.";
+    }
+    if (!message) return;
+    event.preventDefault();
+    etatDemande.textContent = message;
+  });
+
+  async function charger() {
+    reessayer.hidden = true;
+    etat.hidden = false;
+    etat.textContent = "Chargement du calendrier…";
+    try {
+      const reponse = await fetch("/.netlify/functions/minibus");
+      if (!reponse.ok) throw new Error();
+      const planning = await reponse.json();
+      debut = planning.depuis > aujourdhui ? planning.depuis : aujourdhui;
+      fin = planning.jusquau;
+      if (debut > fin) {
+        etat.textContent = "Les prochaines disponibilités seront publiées ici. Vous pouvez contacter le club pour vos dates.";
+        return;
+      }
+      occupations = planning.occupations;
+      mois = debut.slice(0, 7);
+      afficherMois();
+      calendrier.hidden = false;
+      etat.hidden = true;
+    } catch {
+      etat.textContent = "Le calendrier est momentanément indisponible. Vous pouvez contacter le club pour vos dates.";
+      reessayer.hidden = false;
+    }
+  }
+
+  reessayer.addEventListener("click", charger);
+  charger();
+</script>
+
+<style>
+  .presentation-minibus {
+    display: grid;
+    grid-template-areas: "accroche" "texte" "liens";
+    gap: 1.25rem clamp(2rem, 5vw, 5rem);
+    padding-block: clamp(1.75rem, 4.5vw, 3.75rem);
+  }
+  .accroche-minibus { grid-area: accroche; }
+  .accroche-minibus h1 { margin-top: 0; }
+  .accroche-minibus p {
+    max-width: 34ch;
+    margin: .85rem 0 0;
+    color: var(--fg);
+    font-size: clamp(1.2rem, 2.4vw, 1.7rem);
+    font-weight: 600;
+    line-height: 1.28;
+  }
+  .intro-minibus {
+    grid-area: texte;
+    align-self: center;
+    border-top: 1px solid var(--hair);
+    padding-top: 1.15rem;
+  }
+  .intro-minibus p { margin: 0; max-width: 54ch; font-size: 1.05rem; }
+  .intro-minibus p + p { margin-top: .7rem; }
+  .intro-minibus strong { color: var(--fg); font-weight: 700; }
+  .raccourcis { grid-area: liens; display: flex; flex-wrap: wrap; align-items: center; gap: .85rem 1.5rem; }
+  @media (min-width: 900px) {
+    .presentation-minibus {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      grid-template-areas: "accroche texte" "liens texte";
+    }
+    .intro-minibus { border-top: 0; border-left: 1px solid var(--hair); padding: 0 0 0 clamp(1.5rem, 3vw, 2.75rem); }
+  }
+  .minibus { display: grid; align-items: start; gap: 2rem clamp(1.5rem, 3vw, 3.5rem); }
+  .minibus > * { min-width: 0; }
+  @media (min-width: 900px) { .minibus { grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); } }
+  #disponibilites, #photos, #demande { scroll-margin-top: 5rem; }
+  .calendrier { background: var(--noir-2); border: 1px solid var(--hair); padding: clamp(.55rem, 2vw, 1.3rem); }
+  #etat-planning { color: var(--fg-2); margin: .65rem .25rem .25rem; }
+  .choix-mois { display: flex; justify-content: space-between; align-items: center; gap: .4rem; margin-bottom: .85rem; }
+  .choix-mois h3 { font-size: clamp(1.35rem, 4vw, 2rem); text-align: center; }
+  .navigation { border: 1px solid var(--hair); background: var(--noir); color: var(--fg); min-height: 44px; padding: 0 .7rem; font: inherit; cursor: pointer; }
+  .navigation.fleche { min-width: 44px; font-size: 1.6rem; line-height: 1; }
+  .navigation:hover:not(:disabled) { color: var(--signal); border-color: var(--signal); }
+  .navigation:disabled { opacity: .4; cursor: default; }
+  table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 3px; }
+  th { color: var(--fg-2); font-weight: 600; font-size: .85rem; }
+  tbody :global(td) { height: clamp(3rem, 6vw, 4.65rem); padding: 0; text-align: center; background: var(--noir); border: 1px solid var(--hair); }
+  tbody :global(td[data-statut="libre"]) { background: #192b23; border-color: #476254; }
+  tbody :global(td[data-statut="reserve"]),
+  tbody :global(td[data-statut="partiel"]) { background: #532c39; border-color: #bd778b; }
+  tbody :global(td[data-statut="partiel"]) { box-shadow: inset 0 3px #bd778b; }
+  tbody :global(td[data-statut="autre-mois"]) { border-color: transparent; background: transparent; }
+  tbody :global(td[data-statut="hors-periode"]) { color: var(--fg-2); }
+  tbody :global(time) { display: block; font-weight: 700; font-variant-numeric: tabular-nums; }
+  tbody :global(span) { display: block; color: var(--fg-2); font-size: clamp(.62rem, 1.4vw, .87rem); }
+  tbody :global(td[data-statut="libre"] span) { color: #baddc8; }
+  tbody :global(td[data-statut="reserve"] span),
+  tbody :global(td[data-statut="partiel"] span) { color: #ffdae4; font-weight: 700; }
+  tbody :global(button) { width: 100%; min-height: clamp(3rem, 6vw, 4.65rem); border: 0; padding: 0; color: inherit; background: transparent; font: inherit; cursor: pointer; }
+  tbody :global(button:hover), tbody :global(button[aria-pressed="true"]) { box-shadow: inset 0 0 0 2px var(--signal); }
+  tbody :global(button:focus-visible) { outline-offset: -3px; }
+  .detail-jour { min-height: 3.2rem; margin: .75rem .25rem .25rem; }
+  .detail-jour p { margin: 0; }
+  .tarifs { margin: 0; border-top: 1px solid var(--hair); }
+  .tarifs > div { display: flex; align-items: center; justify-content: space-between; gap: .7rem; padding: .85rem 0; border-bottom: 1px solid var(--hair); }
+  .tarifs dt { font-weight: 700; }
+  .tarifs dd { margin: 0; text-align: right; white-space: nowrap; }
+  .tarifs strong, .tarifs span { display: block; }
+  .tarifs strong { font: 800 2rem/1 "Barlow Condensed", sans-serif; }
+  .tarifs span, .note-formulaire { color: var(--fg-2); }
+  #demande { border-top: 1px solid var(--hair); }
+  #demande form { max-width: 760px; display: grid; gap: 1rem; justify-items: start; }
+  .champs, .dates { display: grid; width: 100%; gap: .6rem 1rem; }
+  @media (min-width: 600px) { .champs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .dates { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: .5rem; }
+  fieldset { border: 1px solid var(--hair); margin: 0; padding: .75rem; min-width: 0; }
+  legend { font-weight: 700; padding-inline: .25rem; }
+  label { min-width: 0; }
+  input { display: block; width: 100%; min-width: 0; padding: .5rem; background: var(--noir-2); border: 1px solid var(--hair); color: var(--fg); color-scheme: dark; font: inherit; }
+  #etat-demande:empty { display: none; }
+  #etat-demande { color: var(--fg); }
+  #demande button { cursor: pointer; }
+  .note-formulaire { margin: 0; font-size: .9rem; }
+  .photos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: .75rem; }
+  .photos img { display: block; width: 100%; max-height: 440px; object-fit: contain; background: var(--noir-2); }
+</style>
