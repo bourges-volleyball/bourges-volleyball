@@ -1,4 +1,5 @@
 import { depotGit } from "./depot.mjs";
+import { fermerSession } from "./session.mjs";
 
 const identite = window.netlifyIdentity;
 const compte = document.getElementById("compte-admin");
@@ -80,13 +81,24 @@ publier.addEventListener("click", async () => {
 
 if (identite) {
   compte.hidden = false;
-  compte.addEventListener("click", () => {
-    if (identite.currentUser()) identite.logout();
-    else identite.open("login");
+  compte.addEventListener("click", async () => {
+    if (!identite.currentUser()) {
+      location.assign("/admin/connexion/");
+      return;
+    }
+    compte.disabled = true;
+    try {
+      await fermerSession();
+      await identite.logout();
+      location.replace("/admin/connexion/");
+    } catch (error) {
+      etat.textContent = error.message || "Impossible de terminer la déconnexion.";
+      compte.disabled = false;
+    }
   });
   identite.on("init", actualiser);
   identite.on("login", (utilisateur) => { identite.close(); actualiser(utilisateur); });
-  identite.on("logout", () => actualiser(null));
+  identite.on("logout", () => location.replace("/admin/connexion/"));
   window.addEventListener("pageshow", (event) => {
     if (event.persisted) actualiser(identite.currentUser());
   });

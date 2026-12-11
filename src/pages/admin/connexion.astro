@@ -1,0 +1,45 @@
+---
+import "@fontsource/barlow/400.css";
+import "@fontsource/barlow/600.css";
+import "@fontsource/barlow-condensed/800.css";
+import "../../styles/global.css";
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Connexion à l’administration — Bourges Volley-Ball</title>
+    <link rel="icon" href="/images/logo-bvb.png" />
+  </head>
+  <body>
+    <main>
+      <div class="connexion">
+        <img src="/images/logo-bvb.png" width="56" height="56" alt="Bourges Volley-Ball" />
+        <h1>Connexion à l’administration</h1>
+        <p>Identifiez-vous avec votre compte d’administration du club.</p>
+        <button id="admin-connexion" class="btn" type="button" disabled><span>Se connecter</span></button>
+        <p id="admin-etat" role="status"></p>
+        <noscript><p>Activez JavaScript pour vous connecter.</p></noscript>
+        <a class="retour" href="/">Retour au site</a>
+      </div>
+    </main>
+    <script is:inline src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+    <script>
+      import "../../admin/connexion.mjs";
+    </script>
+  </body>
+</html>
+
+<style>
+  main { display: grid; min-height: 100svh; place-items: center; padding: 1.25rem; }
+  .connexion { width: min(100%, 30rem); padding: clamp(1.25rem, 5vw, 2.5rem); background: var(--noir-2); border: 1px solid var(--hair); }
+  .connexion img { filter: invert(1); mix-blend-mode: screen; margin-bottom: 1rem; }
+  h1 { font-size: clamp(2.1rem, 6vw, 3.2rem); }
+  p { color: var(--fg-2); }
+  #admin-etat:empty { display: none; }
+  .retour { display: block; width: fit-content; margin-top: 1.25rem; }
+  button { cursor: pointer; }
+</style>

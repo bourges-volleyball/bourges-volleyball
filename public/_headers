@@ -28,6 +28,9 @@
 /admin/*
   # Empeche l'embeddage dans un iframe (meme si frame-ancestors 'none' dans CSP)
   X-Frame-Options: DENY
+
+/admin/connexion/
+  Content-Security-Policy: default-src 'none'; script-src 'self' https://identity.netlify.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://identity.netlify.com; frame-src https://identity.netlify.com; frame-ancestors 'none'; form-action 'self'; base-uri 'self'
   
 # L'éditeur affiche les fichiers sélectionnés avant leur enregistrement.
 /admin/edition/
