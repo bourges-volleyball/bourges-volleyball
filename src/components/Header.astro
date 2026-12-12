@@ -4,7 +4,7 @@ import { getCollection } from "astro:content";
 const ici = Astro.url.pathname;
 const actif = (href: string) => (href === "/" ? ici === "/" : ici.startsWith(href));
 // Pas d'album : pas de lien vers une galerie vide. La boutique reste dans le
-// menu meme en pause : sa page annonce alors l'ouverture, sans aucune vente.
+// menu meme en pause : sa page oriente alors vers HelloAsso.
 const aDesAlbums = (await getCollection("galerie")).length > 0;
 
 const liens = [
@@ -15,8 +15,8 @@ const liens = [
   ] },
   { texte: "Jouer", enfants: [
     { href: "/equipes/", texte: "Équipes" },
-    { href: "/planning/", texte: "Créneaux" },
-    { href: "/nous-rejoindre/", texte: "Nous rejoindre" },
+    { href: "/planning/", texte: "Planning des entraînements" },
+    { href: "/contact/#gymnases", texte: "Nos gymnases" },
   ] },
   { href: "/matchs/", texte: "Matchs" },
   { texte: "Vie du club", enfants: [
@@ -214,7 +214,7 @@ const liens = [
 
   .mobile { display: none; }
 
-  @media (max-width: 1149px) {
+  @media (width < 1280px) {
     .bureau { display: none; }
     .burger { display: grid; }
     /* Le bouton d'inscription reste visible : c'est la raison d'etre du site */
@@ -257,6 +257,7 @@ const liens = [
     }
   }
 
+  @media (min-width: 521px) { .mobile .mobile-cta { display: none; } }
   /* Sur petit telephone, l'acces admin reste dans le menu */
   @media (max-width: 560px) {
     .admin-head { display: none; }
@@ -310,7 +311,7 @@ const liens = [
       }
     });
 
-    const large = matchMedia("(min-width: 1150px)");
+    const large = matchMedia("(min-width: 1280px)");
     large.addEventListener("change", (e) => {
       if (e.matches) basculer(false);
     });

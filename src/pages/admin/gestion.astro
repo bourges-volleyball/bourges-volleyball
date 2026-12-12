@@ -32,6 +32,8 @@ const groupes = [
     titre: "La vie du club",
     rubriques: [
       { titre: "Équipes et entraînements", description: "Modifier une équipe, son effectif, ses horaires ou son gymnase.", liens: [
+        { texte: "Inscriptions et tarifs de la saison", href: fiche("reglages", "inscriptions") },
+        { texte: "Gymnases et lieux", href: fiche("reglages", "lieux") },
         { texte: "Fiches des équipes", href: collection("equipes") },
       ] },
       { titre: "Matchs et agenda", description: "Renseigner les rencontres saisies par le club et annoncer les rendez-vous.", liens: [
@@ -88,7 +90,7 @@ const groupes = [
           <h1>Administration du site</h1>
           <p>Choisissez une rubrique pour modifier son contenu.</p>
         </div>
-        <a class="btn" href="#publication"><span>Voir les modifications à publier</span></a>
+        <a class="btn bilan-fiches" href="#publication"><span id="compteur">Vérification des fiches…</span></a>
       </div>
 
       <div class="tableau-admin">
@@ -123,6 +125,16 @@ const groupes = [
           </div>
           <button type="button" id="mettre-en-ligne" class="btn" disabled><span>Mettre en ligne</span></button>
           <p id="etat-publication" role="status"></p>
+          <a class="lien" href="/" id="voir-publication" hidden>Voir le site à jour</a>
+          <dialog id="recap-publication" aria-labelledby="titre-lot">
+            <h2 id="titre-lot">Avant de publier</h2>
+            <p>Vérifiez les changements enregistrés par tous les bénévoles. Ils seront publiés ensemble.</p>
+            <ul id="relire-fiches"></ul>
+            <form method="dialog">
+              <button value="non" class="secondaire" autofocus>Revenir aux modifications</button>
+              <button value="oui" class="btn"><span id="valider-lot">Publier</span></button>
+            </form>
+          </dialog>
           <p class="note">Les créneaux du minibus et le suivi des commandes sont mis à jour directement depuis leurs écrans.</p>
         </aside>
       </div>
@@ -150,7 +162,7 @@ const groupes = [
   .tableau-admin { display: grid; align-items: start; gap: 1.6rem; padding-block: 1.7rem 3rem; }
   @media (min-width: 930px) {
     .tableau-admin { grid-template-columns: minmax(0, 1fr) minmax(280px, .42fr); }
-    .publication { position: sticky; top: 1rem; }
+    .publication { position: sticky; top: 1rem; max-height: calc(100dvh - 2rem); overflow-y:auto; }
   }
   .groupe-admin + .groupe-admin { margin-top: 1.7rem; }
   .groupe-admin h2, .publication h2 { font-size: clamp(1.7rem, 3vw, 2.3rem); margin-bottom: .85rem; }
@@ -171,6 +183,18 @@ const groupes = [
   #file-publication li + li { border-top: 1px solid var(--hair); }
   #mettre-en-ligne { cursor: pointer; font-family: "Barlow Semi Condensed", sans-serif; }
   #mettre-en-ligne:disabled { opacity: .6; cursor: wait; }
+  #recap-publication {padding:clamp(1rem,4vw,2rem);width:min(90vw,36rem);max-height:85dvh;color:var(--fg);background:var(--noir-2);border:1px solid var(--hair);border-top:4px solid var(--signal)}
+  #recap-publication::backdrop {background:#000b}
+  #recap-publication form {display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+  #recap-publication button {cursor:pointer;font:600 .94rem "Barlow Semi Condensed",sans-serif}
+  #relire-fiches {padding:0;list-style:none;margin:1.2rem 0}
+  #relire-fiches :global(li), #file-publication :global(li){border-top:1px solid var(--hair);display:grid;gap:.2rem;padding:.65rem 0;overflow-wrap:anywhere}
+  #relire-fiches :global(strong), #file-publication :global(strong){font-size:.88rem;color:var(--signal)}
+  #etat-publication {font-weight:600;line-height:1.5}
+  @media(max-width:929px){
+    .bilan-fiches{position:fixed;z-index:5;bottom:calc(1rem + env(safe-area-inset-bottom));right:var(--pad);box-shadow:0 3px 14px #0008;font-size:.88rem}
+    .tableau-admin{padding-bottom:7rem}
+  }
   #etat-publication:empty { display: none; }
   .note { margin-bottom: 0; font-size: .92rem; }
 </style>

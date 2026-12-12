@@ -1,4 +1,7 @@
 ---
+import Itineraire from "../components/Itineraire.astro";
+import Surclassement from "../components/Surclassement.astro";
+import saison from "../content/parametres/inscriptions.json";
 import Base from "../layouts/Base.astro";
 import { planning } from "../lib/donnees";
 
@@ -21,8 +24,8 @@ const publics = [
     <p class="eyebrow">Chaque semaine</p>
     <h1>Planning</h1>
     <p>
-      Tous les entraînements du club, jour par jour, et les écoles de sport de
-      la Ville qui se déroulent avec lui. Un clic sur une équipe ouvre sa fiche.
+      Retrouvez votre horaire et votre salle. Sélectionnez une équipe pour consulter sa fiche.
+      <a class="lien" href="/contact/#gymnases">Voir les gymnases et leurs adresses</a>
     </p>
   </section>
 
@@ -51,7 +54,7 @@ const publics = [
                           {l.qui.map((q, k) => <>{k > 0 && " · "}<a href={q.href}>{q.nom}</a></>)}
                         </p>
                         <p class="pour">{l.pour}</p>
-                        <p class="lieu">{l.lieu}</p>
+                        <p class="lieu">{l.lieu}</p><Itineraire lieu={l.lieu} />
                       </li>
                     ))}
                   </ul>
@@ -61,13 +64,13 @@ const publics = [
           </div>
         );
       })}
-      {titre === "Jeunes" && <p>Pour une inscription M13 sur surclassement, <a href="/contact/?sujet=surclassement">contactez le club</a>.</p>}
+      {titre === "Jeunes" && <Surclassement />}
     </section>
   ))}
 
   <section class="section wrap appel">
     <h2>Venir essayer</h2>
-    <p>Deux séances d’essai gratuites, sur le créneau de votre choix, avant de prendre la licence.</p>
+    <p>{saison.consigne}</p>
     <a class="btn" href="/nous-rejoindre/"><span>Nous rejoindre</span></a>
   </section>
 </Base>

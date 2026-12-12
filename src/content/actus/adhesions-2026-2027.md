@@ -1,43 +1,14 @@
 ---
 titre: Les adhésions 2026-2027 sont ouvertes
 date: 2026-08-24
-chapo: Licences FFVolley et Ufolep, tarifs réduits pour les étudiants et les
-  demandeurs d'emploi. Tout se règle en ligne, sur la boutique du site.
+chapo: Choisissez votre équipe puis adhérez en ligne ou demandez un dossier au club.
 brouillon: false
 ---
 
-L'adhésion à la saison 2026-2027 est ouverte. Elle se prend en ligne, en
-quelques minutes, sur la [boutique du site](/boutique/#adhesion). Le paiement
-par carte est sécurisé par HelloAsso.
+[Consulter les tarifs et choisir son équipe](/nous-rejoindre/)
 
-## Licence FFVolley
+Pour les M13, le surclassement nécessite l’accord du club avant tout paiement.
 
-| Catégorie | Années de naissance | Tarif |
-|---|---|---|
-| Seniors prénationale et régionale | 2008 et avant | 145 € |
-| Seniors — étudiants, demandeurs d'emploi | 2008 et avant | 125 € |
-| M18 | 2009, 2010, 2011 | 125 € |
-| M15 | 2012, 2013 | 115 € |
-| M13 | 2014, 2015 | 115 € |
+[Contacter le club pour un surclassement](/contact/?sujet=surclassement)
 
-[Adhérer à la section FFVolley](/boutique/adhesion-ffvolley-2026-2027/)
-
-## Licence Ufolep
-
-| Catégorie | Tarif |
-|---|---|
-| Loisir mixte | 85 € |
-| Loisir — étudiants, demandeurs d'emploi | 65 € |
-| M18 filles et garçons | 125 € |
-
-[Adhérer à la section Ufolep](/boutique/adhesion-ufolep-2026-2027/)
-
-## Et si je veux juste m'entraîner ?
-
-L'**adhésion simple**, à **40 €**, donne accès à tous les entraînements de sa
-section, sans participer aux championnats officiels.
-
-[Prendre une adhésion simple](/boutique/adhesion-simple/)
-
-Le tarif réduit est accordé sur justificatif. Une question sur la catégorie qui
-vous correspond ? [Écrivez-nous](/contact/).
+Vous souhaitez vous entraîner sans participer au championnat ? Découvrez [l’adhésion simple](/nous-rejoindre/#adhesion-simple).

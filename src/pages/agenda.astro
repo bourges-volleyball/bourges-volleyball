@@ -1,4 +1,5 @@
 ---
+import Itineraire from "../components/Itineraire.astro";
 import Base from "../layouts/Base.astro";
 import { agenda, heure, FUSEAU, LIBELLE_TYPE } from "../lib/donnees";
 
@@ -9,11 +10,9 @@ const f = (d: Date, o: Intl.DateTimeFormatOptions) => d.toLocaleDateString("fr-F
 type Evt = (typeof evts)[number];
 /** « jusqu'au dimanche 8 novembre » ou « à 20h30 » */
 const quand = (e: Evt) =>
-  e.dateFin ? `jusqu’au ${f(e.dateFin, { weekday: "long", day: "numeric", month: "long" })}` : e.avecHeure ? `à ${heure(e.date)}` : "";
+  e.dateFin ? `jusqu’au ${f(e.dateFin, { weekday: "long", day: "numeric", month: "long" })}` : e.avecHeure ? e.heureFin ? `de ${heure(e.date)} à ${e.heureFin.replace(":", "h")}` : `à ${heure(e.date)}` : "";
 
-/* En vedette, le prochain evenement ; on en prepare deux pour que le second
-   prenne le relais si le premier se termine avant la reconstruction du lundi. */
-const vedettes = evts.slice(0, 2);
+const vedettes = evts;
 
 /* Le reste, par mois */
 const mois = new Map<string, Evt[]>();
@@ -28,42 +27,34 @@ for (const e of evts.slice(1)) {
   description="Les rendez-vous du Bourges Volley-Ball : tournois, stages, assemblée générale et vie du club."
 >
   <section class="page-head wrap">
-    <p class="eyebrow">Ce qui arrive</p>
     <h1>Agenda</h1>
-    <p>Tournois, stages, assemblée générale et moments du club. Les matchs ont leur propre page.</p>
-    <p class="vers-matchs"><a class="lien" href="/matchs/">Voir les matchs et résultats</a></p>
+    <p>Les tournois, les stages et les temps forts du club.</p>
+    <p class="vers-matchs"><a class="lien" href="/matchs/">Voir les prochains matchs</a></p>
   </section>
-
+  <section class="section wrap vide" id="sans-evenement" hidden={evts.length > 0}><h2>Aucun événement prévu pour le moment</h2></section>
   {
-    evts.length === 0 ? (
-      <section class="section wrap">
-        <div class="vide">
-          <p class="eyebrow">Pour l’instant</p>
-          <h2>Pas d’événement annoncé</h2>
-          <p>Les prochaines dates du club, tournois, stages ou soirées, seront annoncées ici dès qu’elles seront fixées.</p>
-          <a class="btn" href="/matchs/"><span>Voir les prochains matchs</span></a>
-        </div>
-      </section>
-    ) : (
+    evts.length > 0 && (
       <>
         <section class="section wrap">
           {vedettes.map((e) => (
-            <article class="vedette" data-jusqua={e.jusqua.toISOString()}>
-              <div class="date-bloc" aria-hidden="true">
+            <article class="vedette" id={e === vedettes[0] ? e.id : undefined} data-id={e.id} data-jusqua={e.jusqua.toISOString()}>
+              {e.affiche ? <a href={e.affiche} class="affiche-evenement"><img src={e.affiche} alt={`Agrandir l’affiche – ${e.titre}`} /></a> : <div class="date-bloc" aria-hidden="true">
                 <span class="jour-sem">{f(e.date, { weekday: "long" })}</span>
                 <span class="num">{f(e.date, { day: "numeric" })}</span>
                 <span class="mois">{f(e.date, { month: "long" })}</span>
-              </div>
+              </div>}
               <div class="vedette-corps">
                 <p class="eyebrow">Prochain rendez-vous · {LIBELLE_TYPE[e.type] ?? "Événement"}</p>
                 <h2>{e.titre}</h2>
                 <p class="meta">
-                  <span class="hors-ecran">{f(e.date, { weekday: "long", day: "numeric", month: "long" })} </span>
+                  <span class:list={{ "hors-ecran": !e.affiche }}>{f(e.date, { weekday: "long", day: "numeric", month: "long" })} </span>
                   {quand(e)}
                   {e.lieu && <>{quand(e) && " · "}{e.lieu}</>}
                 </p>
                 <p class="detail">{e.detail}</p>
-                {e.lien && (
+                {e.complet && <strong class="complet">Inscriptions complètes</strong>}
+                <Itineraire lieu={e.lieu} />
+                {e.lien && !e.complet && (
                   <a class="btn" href={e.lien}>
                     <span>S’inscrire ou en savoir plus</span>
                   </a>
@@ -78,7 +69,7 @@ for (const e of evts.slice(1)) {
             <div class="section-head"><h2>{nom}</h2></div>
             <ul class="evts">
               {liste.map((e) => (
-                <li class="evt" data-jusqua={e.jusqua.toISOString()}>
+                <li class="evt" id={e.id} data-id={e.id} data-jusqua={e.jusqua.toISOString()}>
                   <div class="evt-haut">
                     <p class="pastille" aria-hidden="true">
                       <b>{f(e.date, { day: "numeric" })}</b>
@@ -93,7 +84,10 @@ for (const e of evts.slice(1)) {
                     {e.lieu && <>{quand(e) && " · "}{e.lieu}</>}
                   </p>
                   <p class="detail">{e.detail}</p>
-                  {e.lien && (
+                  {e.complet && <strong class="complet">Inscriptions complètes</strong>}
+                  {e.affiche && <a class="lien" href={e.affiche}>Voir l’affiche</a>}
+                  <Itineraire lieu={e.lieu} />
+                  {e.lien && !e.complet && (
                     <a class="lien" href={e.lien}>
                       En savoir plus<span class="hors-ecran"> sur {e.titre}</span>
                     </a>
@@ -108,7 +102,24 @@ for (const e of evts.slice(1)) {
   }
 </Base>
 
+<script>
+  const prochaine = [...document.querySelectorAll<HTMLElement>(".vedette")].find(el => Date.parse(el.dataset.jusqua!) > Date.now());
+  document.getElementById("sans-evenement")!.hidden = Boolean(prochaine);
+  if (prochaine) prochaine.id = prochaine.dataset.id!;
+  for (const carte of document.querySelectorAll<HTMLElement>(".evt")) {
+    if (carte.dataset.id === prochaine?.id) {
+      carte.removeAttribute("id");
+      carte.hidden = true;
+    }
+  }
+  if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+</script>
 <style>
+  section:not(:has(.vedette:not([hidden]))):has(.vedette) { display:none; }
+  .affiche-evenement { width:min(100%,24rem); display:block; justify-self:center; }
+  .affiche-evenement img { width:100%; display:block; }
+  .complet {background:var(--signal);color:var(--noir);padding:.45rem .85rem;font-weight:700}
+  .vedette, .evt {scroll-margin-top:5.5rem}
   .hors-ecran {
     position: absolute; width: 1px; height: 1px; overflow: hidden;
     clip-path: inset(50%); white-space: nowrap;
@@ -124,6 +135,7 @@ for (const e of evts.slice(1)) {
   }
   @media (min-width: 760px) {
     .vedette { grid-template-columns: auto 1fr; align-items: start; }
+    .vedette:has(.affiche-evenement) {grid-template-columns: minmax(0,38%) minmax(0,1fr); align-items:center}
   }
   .date-bloc {
     display: grid; justify-items: start; line-height: 1;

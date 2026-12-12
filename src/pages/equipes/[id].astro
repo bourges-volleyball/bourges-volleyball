@@ -1,4 +1,7 @@
 ---
+import ActionsMatch from "../../components/ActionsMatch.astro";
+import Itineraire from "../../components/Itineraire.astro";
+import TarifsReduits from "../../components/TarifsReduits.astro";
 import Base from "../../layouts/Base.astro";
 import { render } from "astro:content";
 import { Image, getImage } from "astro:assets";
@@ -47,7 +50,7 @@ const derniers = joues.filter(sien).slice(0, 3);
         <p class="niveau">{d.niveau}</p>
         <h1>{d.nom}</h1>
         <p class="ages">
-          De {d.ageMin} à {d.ageMax === 99 ? "99" : d.ageMax} ans
+          {d.ageMax >= 99 ? `${d.ageMin} ans et plus` : `De ${d.ageMin} à ${d.ageMax} ans`}
         </p>
       </div>
       {d.photo && (
@@ -69,14 +72,14 @@ const derniers = joues.filter(sien).slice(0, 3);
               {d.creneaux.map((c) => (
                 <span class="creneau">
                   {c.jour} <b class="mono">{c.horaire}</b>
-                  {c.gymnase && <span class="ou">{c.gymnase}</span>}
+                  {c.gymnase && <span class="ou">{c.gymnase} <Itineraire lieu={c.gymnase} /></span>}
                 </span>
               ))}
             </dd>
           </div>
           <div>
             <dt>Gymnase</dt>
-            <dd>{d.gymnase}</dd>
+            <dd>{d.gymnase}<br /><Itineraire lieu={d.gymnase} /></dd>
           </div>
           {/* Pas d'encadrant renseigne : on masque la ligne plutot que
               d'afficher un « À préciser » qui fait inacheve. */}
@@ -88,10 +91,10 @@ const derniers = joues.filter(sien).slice(0, 3);
           )}
           <div>
             <dt>Saison complète</dt>
-            <dd>{d.tarif} €<span class="precision">licence et assurance comprises</span></dd>
+            <dd>{d.tarif} €<span class="precision">licence et assurance comprises</span><TarifsReduits equipe={equipe.id} /></dd>
           </div>
         </dl>
-        <a class="btn" href={`/nous-rejoindre/?age=${d.ageMin}#resultats`}>
+        <a class="btn" href={`/contact/?sujet=essai&equipe=${encodeURIComponent(equipe.id)}#demande`}>
           <span>Essayer cette équipe</span>
         </a>
       </div>
@@ -131,7 +134,7 @@ const derniers = joues.filter(sien).slice(0, 3);
       <section class="section wrap">
         <div class="section-head">
           <h2>Ses rencontres</h2>
-          <a class="lien" href="/matchs/">Tout le calendrier</a>
+          <a class="lien" href={`/matchs/?equipe=${encodeURIComponent(d.nom)}#par-equipe`}>Tout le calendrier</a>
         </div>
         <div class="deux">
           <div>
@@ -150,6 +153,7 @@ const derniers = joues.filter(sien).slice(0, 3);
                         ? `Bourges VB — ${m.data.adversaire}`
                         : `${m.data.adversaire} — Bourges VB`}
                     </span>
+                    <ActionsMatch match={m} />
                   </li>
                 ))
               )}

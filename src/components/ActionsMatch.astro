@@ -1,0 +1,19 @@
+---
+import Itineraire from "./Itineraire.astro";
+import { fichierMatch } from "../lib/rencontre.mjs";
+interface Props { match: {id:string;data:{lieu?:string;lieuDuRepertoire:boolean;domicile:boolean;equipe:string;adversaire:string}} }
+const {match} = Astro.props;
+const d = match.data;
+---
+<div class="actions-match">
+  <a href={`/calendrier/${fichierMatch(match.id)}`} download aria-label={`Ajouter à mon agenda le match ${d.equipe} contre ${d.adversaire}`} title="Fichier calendrier .ics · durée indicative de 2 heures">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15h6M12 12v6"/></svg>
+    Ajouter à mon agenda
+  </a>
+  <Itineraire lieu={d.lieu} local={d.lieuDuRepertoire} equipe={d.domicile ? "Bourges" : d.adversaire} />
+</div>
+<style>
+  .actions-match{display:flex;align-items:center;gap:0 1rem;flex-wrap:wrap;grid-column:1/-1}
+  .actions-match a{display:inline-flex;align-items:center;gap:.35rem;min-height:2.5rem;color:var(--fg);font:600 .94rem/1.3 "Barlow Semi Condensed",sans-serif;text-decoration:underline;text-underline-offset:.2em;letter-spacing:normal;text-transform:none}
+  .actions-match a:hover{color:var(--signal)}
+</style>

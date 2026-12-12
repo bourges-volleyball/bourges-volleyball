@@ -52,12 +52,15 @@
 #edition-apercu { min-height: 18rem; }
 .edition-apercu { background: var(--noir); }
 .edition-onglets { display: none; }
+.erreur-fiche { margin:.3rem 0; color:#ffb5a9; font-weight:700; }
+.champ small a {color:var(--signal)}
+.champ select {width:100%;min-width:0}
 @media (min-width: 850px) {
   .mode-edition { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .edition-apercu { position: sticky; top: .8rem; max-height: calc(100dvh - 1.6rem); overflow: auto; }
 }
 @media (max-width: 849px) {
-  .edition-onglets { display: flex; gap: .55rem; }
+  .edition-onglets { display: flex; gap: .55rem; position:sticky; top:0; z-index:4; background:var(--noir); padding:.55rem 0; }
   .edition-onglets button {
     flex: 1; background: var(--noir-2); color: var(--fg); border: 1px solid var(--hair); min-height: 44px; font-size: 1rem;
   }

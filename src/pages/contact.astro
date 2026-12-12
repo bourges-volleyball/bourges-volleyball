@@ -1,4 +1,8 @@
 ---
+import { gymnases } from "../lib/rencontre.mjs";
+import Itineraire from "../components/Itineraire.astro";
+import { equipes } from "../lib/donnees";
+const groupes = await equipes();
 import Base from "../layouts/Base.astro";
 ---
 
@@ -17,13 +21,13 @@ import Base from "../layouts/Base.astro";
 
   <section class="section wrap">
     <div class="deux">
-      <div>
+      <div id="demande">
         <h2>Nous écrire</h2>
         {/* Formulaire géré par Netlify : aucun serveur à maintenir,
             les réponses arrivent par mail. */}
         <form name="contact" method="POST" action="/merci/" data-netlify="true" netlify-honeypot="bot-field">
           <input type="hidden" name="form-name" value="contact" />
-          <p class="cache">
+          <p hidden>
             <label>Ne rien remplir ici <input name="bot-field" /></label>
           </p>
 
@@ -46,9 +50,25 @@ import Base from "../layouts/Base.astro";
               <option data-cle="partenariat">Proposition de partenariat</option>
               <option data-cle="autre">Autre</option>
               <option data-cle="hors-les-murs">Le volley pour tous — proposer une intervention</option>
-              <option data-cle="surclassement">Inscription M13 sur surclassement</option>
+              <option data-cle="surclassement">Demande de surclassement M13</option>
             </select>
           </p>
+          <div id="choix-essai" hidden>
+            <p><label for="equipe">Équipe souhaitée</label>
+              <select name="equipe" id="equipe" disabled>
+                <option value="">Aidez-moi à choisir</option>
+                {groupes.map(e => <option data-id={e.id} value={e.data.nom}>{e.data.nom}</option>)}
+              </select>
+            </p>
+            <p id="ligne-creneau"><label for="creneau">Créneau souhaité</label>
+              <select name="creneau" id="creneau" aria-describedby="lieu-creneau" disabled>
+                <option value="">À convenir avec le club</option>
+                {groupes.map(e => e.data.creneaux.map(c => <option data-groupe={e.id}
+                  data-lieu={c.gymnase || e.data.gymnase} value={`${c.jour} ${c.horaire} · ${c.gymnase || e.data.gymnase}`}>{c.jour} {c.horaire}</option>))}
+              </select>
+              <span id="lieu-creneau" aria-live="polite"></span>
+            </p>
+          </div>
           <p>
             <label for="message">Votre message</label>
             <textarea id="message" name="message" rows="6" required></textarea>
@@ -57,9 +77,8 @@ import Base from "../layouts/Base.astro";
             <button class="btn" type="submit"><span>Envoyer</span></button>
           </p>
           <p class="rgpd">
-            Vos coordonnées servent uniquement à vous répondre et ne sont
-            jamais transmises à des tiers.
-            <a href="/confidentialite/">En savoir plus sur vos données</a>
+            Le club utilise vos coordonnées pour vous répondre.{" "}
+            <a href="/confidentialite/">Comment vos données sont utilisées</a>
           </p>
         </form>
       </div>
@@ -69,18 +88,7 @@ import Base from "../layouts/Base.astro";
         <dl>
           <div>
             <dt>Où l&rsquo;on joue</dt>
-            <dd>
-              Gymnase Léo Lagrange<br />
-              <span class="rue">33 rue du 1er Régiment d&rsquo;Artillerie, 18000 Bourges</span>
-            </dd>
-          </div>
-          <div>
-            <dt>Deuxième salle</dt>
-            <dd>
-              Gymnase Yves du Manoir<br />
-              <span class="rue">70 rue de Turly, 18000 Bourges</span><br />
-              <span class="rue">Section loisir Ufolep, le mardi soir</span>
-            </dd>
+            <dd><a href="#gymnases">Nos gymnases et itinéraires</a></dd>
           </div>
           <div>
             <dt>Mail</dt>
@@ -106,9 +114,30 @@ import Base from "../layouts/Base.astro";
       </div>
     </div>
   </section>
+  <section id="gymnases" class="section wrap" aria-labelledby="titre-gymnases">
+    <p class="eyebrow">Accès et itinéraires</p>
+    <h2 id="titre-gymnases">Nos gymnases</h2>
+    <div class="salles">
+      {gymnases.map(salle => (
+        <article class="salle">
+          <div class="adresse">
+            <h3>{salle.nom}</h3>
+            <p>{salle.adresse}</p>
+            {salle.acces && <p class="acces">{salle.acces}</p>}
+            <Itineraire lieu={salle.nom} />
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
 </Base>
 
 <style>
+  .deux > * { min-width:0; }
+  #choix-essai {border-left:3px solid var(--signal);padding:.95rem;background:var(--noir-2);margin-bottom:1.1rem}
+  #choix-essai select {background:var(--noir)}
+  #lieu-creneau:not(:empty) {display:block;margin-top:.5rem;color:var(--signal);font-weight:600}
+  #choix-essai p:last-child {margin:0}
   .deux { display: grid; gap: clamp(2rem, 5vw, 3.5rem); }
   @media (min-width: 900px) { .deux { grid-template-columns: 1.2fr 0.8fr; } }
   h2 { font-size: clamp(1.6rem, 4vw, 2.2rem); margin-bottom: 1.25rem; }
@@ -137,7 +166,16 @@ import Base from "../layouts/Base.astro";
     margin-bottom: 0.3rem;
   }
   .infos dd { margin: 0; font-size: var(--s2); font-weight: 600; }
-  .infos .rue { font-weight: 400; font-size: var(--s1); color: var(--fg-2); }
+  #gymnases {border-top:1px solid var(--hair);padding-top:clamp(1.4rem,3vw,3rem)}
+  .salles {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1rem,2vw,2rem);margin-top:1.5rem}
+  .salle {display:flex;flex-direction:column;background:var(--noir-2);border:1px solid var(--hair);overflow-wrap:anywhere}
+  .adresse {display:flex;flex:1;align-items:flex-start;flex-direction:column;gap:.45rem;padding:clamp(1.1rem,2.4vw,2rem);border-top:3px solid var(--signal)}
+  .adresse h3 {font-size:clamp(1.5rem,2.4vw,2.1rem)}
+  .adresse p {font-size:var(--s2);margin:0 0 .35rem}
+  .adresse .acces {font-size:var(--s1);color:var(--fg-2)}
+  .adresse :global(.trajet) {margin-top:auto;min-height:44px;background:var(--signal);color:var(--sur-signal);padding:.6rem 1rem;font-size:1.04rem;gap:.45rem;text-decoration:none}
+  .adresse :global(.trajet:hover) {background:var(--fg);color:var(--noir)}
+  @media(max-width:720px){.salles{grid-template-columns:1fr}}
   .infos a { color: inherit; }
   .infos a:hover { color: var(--signal); }
 </style>
@@ -146,4 +184,32 @@ import Base from "../layouts/Base.astro";
   const cle = new URLSearchParams(location.search).get("sujet");
   const option = cle && document.querySelector(`#sujet option[data-cle="${CSS.escape(cle)}"]`);
   if (option instanceof HTMLOptionElement) option.selected = true;
+  const sujet = document.querySelector<HTMLSelectElement>("#sujet")!;
+  const equipe = document.querySelector<HTMLSelectElement>("#equipe")!;
+  const creneau = document.querySelector<HTMLSelectElement>("#creneau")!;
+  const horaires = [...creneau.options].slice(1);
+  function afficherLieu() {
+    document.getElementById("lieu-creneau")!.textContent = creneau.selectedOptions[0]?.dataset.lieu || "";
+  }
+  creneau.addEventListener("change", afficherLieu);
+  const id = new URLSearchParams(location.search).get("equipe");
+  const groupe = [...equipe.options].find(o => o.dataset.id === id);
+  if (groupe) groupe.selected = true;
+  function actualiser() {
+    const motif = sujet.selectedOptions[0].dataset.cle;
+    const ouvert = motif === "essai" || motif === "inscription";
+    const selection = equipe.selectedOptions[0].dataset.id;
+    document.getElementById("choix-essai")!.hidden = equipe.disabled = !ouvert;
+    const choix = horaires.filter(o => o.dataset.groupe === selection);
+    creneau.replaceChildren(creneau.options[0], ...choix);
+    creneau.selectedIndex = 0;
+    afficherLieu();
+    document.getElementById("ligne-creneau")!.hidden = creneau.disabled = motif !== "essai" || !choix.length;
+    const msg = document.querySelector<HTMLTextAreaElement>("#message")!;
+    msg.required = !ouvert && motif !== "surclassement";
+    document.querySelector("label[for=message]")!.textContent = msg.required ? "Votre message" : "Votre message (facultatif)";
+  }
+  sujet.addEventListener("change", actualiser);
+  equipe.addEventListener("change", actualiser);
+  actualiser();
 </script>

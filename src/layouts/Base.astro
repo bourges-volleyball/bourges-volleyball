@@ -34,7 +34,7 @@ const desc =
   description ??
   "Club de volley-ball à Bourges (Cher). Prénationale masculine, régionale féminine, jeunes de M13 à M18 et section loisir Ufolep.";
 
-const canonical = new URL(Astro.url.pathname, Astro.site);
+const canonical = new URL(Astro.url.pathname === "/404/" ? "/404.html" : Astro.url.pathname, Astro.site);
 const ogImage = new URL(image, Astro.site);
 
 // Donnees structurees : c'est ce qui permet a Google d'afficher le club

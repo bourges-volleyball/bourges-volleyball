@@ -6,6 +6,10 @@
 #
 # Audit securite du 23/11/2026 : en-tetes completes pour la securite et le RGPD.
 
+/calendrier/*.ics
+  Content-Type: text/calendar; charset=utf-8
+  Content-Disposition: attachment
+
 /*
   # En-tetes de securite standard (OWASP ASVS)
   X-Content-Type-Options: nosniff

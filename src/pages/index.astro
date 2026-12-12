@@ -22,7 +22,7 @@ const mosaique = album?.data.photos.slice(0, nbPhotos >= 5 ? 5 : nbPhotos >= 3 ?
 ---
 
 <Base>
-  <Hero actus={dernieresActus} />
+  <Hero actus={dernieresActus} evenements={rendezvous.filter(r => r.aLaUne)} />
 
 
   <Portes />
@@ -41,11 +41,11 @@ const mosaique = album?.data.photos.slice(0, nbPhotos >= 5 ? 5 : nbPhotos >= 3 ?
         <li data-rdv-fin={r.jusqua.getTime()} data-equipes={JSON.stringify(r.equipes)} hidden={!visibles[i]}>
           <span class="rdv-date">
             <b>{dateLongue(r.date)}</b>
-            {r.avecHeure && !r.dateFin && <span class="mono">{heure(r.date)}</span>}
+            {r.avecHeure && !r.dateFin && <span class="mono">{heure(r.date)}{r.heureFin && " – " + r.heureFin.replace(":", "h")}</span>}
           </span>
           <span class="rdv-titre">
-            {r.titre}
-            <span class="rdv-cat">{r.libelle}</span>
+            {r.type === "match" ? r.titre : <a href={`/agenda/#${r.id}`}>{r.titre}</a>}
+            <span class="rdv-cat">{r.libelle}{r.complet && " · Inscriptions complètes"}</span>
             {r.domicile && <span class="rdv-domicile">À domicile</span>}
           </span>
           {r.lieu && <span class="rdv-lieu">{r.lieu}</span>}
@@ -181,6 +181,7 @@ const mosaique = album?.data.photos.slice(0, nbPhotos >= 5 ? 5 : nbPhotos >= 3 ?
     color: var(--fg-2);
   }
   .rdv-titre { font-weight: 600; }
+  .rdv-titre a {color:var(--signal); text-underline-offset:.2em}
   .rdv-cat {
     display: block;
     font-family: "Barlow Semi Condensed", sans-serif;

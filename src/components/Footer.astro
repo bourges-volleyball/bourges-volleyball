@@ -1,4 +1,5 @@
 ---
+import { gymnases } from "../lib/rencontre.mjs";
 import { getCollection } from "astro:content";
 
 const annee = new Date().getFullYear();
@@ -15,8 +16,8 @@ const aDesAlbums = (await getCollection("galerie")).length > 0;
         {/* L'adresse publiee est celle du gymnase, pas le siege social :
             celui-ci est au domicile du president. Voir GUIDE.md. */}
         <p>
-          <b>Gymnase Léo Lagrange</b><br />
-          33 rue du 1er Régiment d'Artillerie<br />18000 Bourges
+          <a href="/contact/#gymnases"><b>{gymnases[0].nom}</b></a><br />
+          {gymnases[0].adresse}
         </p>
       </div>
 
@@ -29,7 +30,7 @@ const aDesAlbums = (await getCollection("galerie")).length > 0;
           <li><a href="/minibus/">Minibus</a></li>
           <li><a href="/boutique/">Boutique</a></li>
           <li><a href="/equipes/">Les équipes</a></li>
-          <li><a href="/planning/">Planning de la semaine</a></li>
+          <li><a href="/planning/">Planning des entraînements</a></li>
           <li><a href="/matchs/">Matchs et résultats</a></li>
           {aDesAlbums && <li><a href="/galerie/">Galerie photos</a></li>}
           <li><a href="/partenaires/">Devenir partenaire</a></li>

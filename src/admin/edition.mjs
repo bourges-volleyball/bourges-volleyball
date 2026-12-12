@@ -1,4 +1,6 @@
+import { trouverLieu } from "../lib/lieux.mjs";
 import { depotGit, slugFiche } from "./depot.mjs";
+import { verifierFiche } from "./validation.mjs";
 import { installerApercu } from "./apercus.mjs";
 
 const parId = (id) => document.getElementById(id);
@@ -17,6 +19,10 @@ let depot, config, collection, definition, chemin, baseSha, donnees, apercu, ses
 let modifie = false;
 let occupe = false;
 let ressourcesMedia;
+let lieux = [];
+const utiliseLieux = champs => champs.some(c => c.widget === "lieu" || (c.fields && utiliseLieux(c.fields)));
+let saison = {};
+let champsTarifs = [];
 
 function element(tag, texte, classe) {
   const noeud = document.createElement(tag);
@@ -44,6 +50,7 @@ function annoncer(message = "", erreur = false) {
 
 function changer() {
   modifie = true;
+  formulaire.querySelectorAll(".erreur-fiche").forEach(el => el.remove());
   parId("edition-etat-enregistrement").textContent = "";
   apercu?.rafraichir();
 }
@@ -103,7 +110,9 @@ function champMedia(champ, objet) {
   const zone = element("div", undefined, "media-champ");
   const controle = document.createElement("input");
   controle.type = "file";
+  const photoPublique = ["minibus", "evenements"].includes(definition.name);
   controle.accept = champ.widget === "file" ? "application/pdf,.pdf" : "image/png,image/jpeg,image/webp,image/gif,image/avif,image/svg+xml";
+  if (photoPublique) controle.accept = controle.accept.replace(",image/svg+xml", "");
   const courant = element("p");
   const info = element("small", "", "message-media");
   info.setAttribute("role", "status");
@@ -119,7 +128,7 @@ function champMedia(champ, objet) {
   bibliotheque.append(element("summary", "Choisir un fichier déjà enregistré"));
   const liste = document.createElement("select");
   liste.setAttribute("aria-label", champ.label);
-  const utilisable = (nom) => (champ.widget === "file" ? /\.pdf$/i : /\.(avif|gif|jpe?g|png|svg|webp)$/i).test(nom);
+  const utilisable = (nom) => !(photoPublique && /\.svg$/i.test(nom)) && (champ.widget === "file" ? /\.pdf$/i : /\.(avif|gif|jpe?g|png|svg|webp)$/i).test(nom);
   bibliotheque.append(liste);
   bibliotheque.addEventListener("toggle", async () => {
     if (!bibliotheque.open || liste.options.length > 0) return;
@@ -160,6 +169,7 @@ function barreMarkdown(controle) {
   const outils = [["Gras", "**", "**", "Texte en gras"], ["Italique", "*", "*", "Texte en italique"],
     ["Titre", "\n## ", "\n", "Titre"], ["Liste", "\n- ", "\n", "Élément"],
     ["Lien", "[", "](https://)", "Texte du lien"]];
+  if (collection.name === "actus") outils.push(["Planning", "[", "](/planning/)", "Voir les créneaux à jour"]);
   for (const [nom, avant, apres, exemple] of outils) barre.append(bouton(nom, () => {
     const { selectionStart, selectionEnd } = controle;
     const selection = controle.value.slice(selectionStart, selectionEnd) || exemple;
@@ -184,7 +194,44 @@ function enregistrerHeureParis(valeur) {
   return instants.length === 1 ? instants[0].toISOString() : "";
 }
 
+function champTarif(champ, objet) {
+  const zone = element("div", undefined, "champ");
+  const mode = document.createElement("select");
+  mode.append(new Option("Saisir un montant", ""));
+  for (const { name, label } of champsTarifs)
+    mode.append(new Option(label.replace(" (€)", "") + " · " + saison[name] + " €", "@" + name));
+  const libelle = element("label", champ.label);
+  libelle.append(mode);
+  const montant = document.createElement("input");
+  montant.type = "number";
+  montant.min = champ.min ?? 1;
+  montant.step = "0.01";
+  montant.setAttribute("aria-label", "Montant en euros");
+  const aide = element("small", "Les tarifs de saison sont communs aux équipes et à la boutique. ");
+  const lien = element("a", "Modifier les tarifs de saison");
+  lien.href = "/admin/edition/?rubrique=reglages&fiche=inscriptions";
+  aide.append(lien);
+  const initial = objet[champ.name];
+  if (typeof initial === "string" && initial.startsWith("@")) mode.value = initial;
+  else montant.value = initial ?? "";
+  function basculer() {
+    montant.hidden = montant.disabled = Boolean(mode.value);
+    montant.required = !mode.value;
+  }
+  basculer();
+  mode.addEventListener("change", () => {
+    basculer();
+    objet[champ.name] = mode.value || Number(montant.value);
+    changer();
+  });
+  montant.addEventListener("input", () => { objet[champ.name] = Number(montant.value); changer(); });
+  zone.append(libelle, montant, aide);
+  return zone;
+}
+
 function champSimple(champ, objet) {
+  if ((collection.name === "equipes" && champ.name === "tarif") ||
+    (collection.name === "boutique" && champ.name === "prix" && donnees.articles?.includes(objet))) return champTarif(champ, objet);
   const zone = element("div", undefined, "champ");
   const libelle = element("label", champ.label);
   if (champ.widget === "boolean") {
@@ -202,13 +249,18 @@ function champSimple(champ, objet) {
     libelle.htmlFor = id;
     zone.append(libelle, media.zone);
   } else {
-    const select = champ.widget === "select";
+    const lieu = champ.widget === "lieu";
+    const select = lieu || champ.widget === "select";
     const texte = ["text", "markdown"].includes(champ.widget);
     const controle = document.createElement(select ? "select" : texte ? "textarea" : "input");
     const original = objet[champ.name] ?? champ.default ?? "";
     const heure = champ.widget === "datetime" && champ.time_format !== false;
     controle.required = champ.required !== false;
-    if (select) {
+    if (lieu) {
+      const invite = controle.required ? "Choisir un lieu…" : champ.name === "gymnase" ? "Gymnase habituel de l’équipe" : "Non renseigné";
+      controle.append(new Option(invite, ""));
+      for (const salle of lieux) controle.append(new Option(salle.nom, salle.reference || salle.nom));
+    } else if (select) {
       controle.append(new Option("Choisir…", ""));
       for (const o of champ.options || []) controle.append(new Option(o.label || o, o.value ?? o));
     } else if (texte) {
@@ -221,7 +273,8 @@ function champSimple(champ, objet) {
       if (champ.min !== undefined) controle.min = champ.min;
       if (champ.max !== undefined) controle.max = champ.max;
     }
-    controle.value = heure ? dateParis(original) : champ.widget === "datetime" ? String(original).slice(0, 10) : original;
+    controle.value = lieu ? trouverLieu(lieux, original)?.reference || original
+      : heure ? dateParis(original) : champ.widget === "datetime" ? String(original).slice(0, 10) : original;
     controle.addEventListener("input", () => {
       const brut = controle.value;
       const valeur = heure && brut ? enregistrerHeureParis(brut) : brut;
@@ -285,7 +338,9 @@ function champListe(champ, objet) {
       descendre.disabled = index >= valeurs.length - 1;
       const retirer = bouton("Retirer cet élément", () => { valeurs.splice(index, 1); mettreAJour(); afficher(); });
       const actions = element("div", undefined, "edition-actions");
-      actions.append(monter, descendre, retirer);
+      actions.append(monter, descendre);
+      // Un lieu déjà enregistré peut être référencé par plusieurs fiches.
+      if (champ.name !== "lieux" || !valeur.reference) actions.append(retirer);
       interieur.append(actions);
       details.append(entete, interieur);
       liste.append(details);
@@ -325,6 +380,22 @@ function fichiersUtilises(objet) {
 
 async function operation(effacer = false) {
   if (occupe || !depot || !donnees) return;
+  if (!effacer) {
+    formulaire.querySelectorAll(".erreur-fiche").forEach(el => el.remove());
+    const erreur = definition.name === "lieux" ? verifierFiche("lieux", donnees)
+      : collection.folder && verifierFiche(collection.name, donnees);
+    if (erreur) {
+      const [nom, message] = erreur;
+      const zone = parId("edition-champs").children[definition.fields.findIndex(c => c.name === nom)];
+      const detail = element("p", message, "erreur-fiche");
+      detail.setAttribute("role", "alert");
+      zone.prepend(detail);
+      zone.querySelector("input,select,button,textarea")?.focus({preventScroll:true});
+      zone.scrollIntoView({block:"center"});
+      parId("edition-etat-enregistrement").textContent = message;
+      return;
+    }
+  }
   if (effacer && !window.confirm(`Supprimer « ${titre()} » ? La suppression sera visible lors de la prochaine mise en ligne.`)) return;
   occupe = true;
   enregistrer.disabled = supprimer.disabled = true;
@@ -342,6 +413,13 @@ async function operation(effacer = false) {
       for (let i = 2; noms.has(`${nom}.md`); i++) nom = `${base}-${i}`;
       dest = `${collection.folder}/${nom}.md`;
     }
+    if (definition.name === "lieux") {
+      for (const l of donnees.lieux) {
+        l.nom = l.nom.trim();
+        l.adresse = l.adresse.trim();
+        l.reference ||= l.nom;
+      }
+    }
     const valeur = await depot.sauver({
       path: dest, sha: baseSha, fiche: donnees, fichiers: effacer ? [] : fichiersUtilises(donnees),
       titre: titre(), supprimer: effacer,
@@ -356,6 +434,7 @@ async function operation(effacer = false) {
       history.replaceState(null, "", adresse({ fiche: chemin.split("/").at(-1).replace(/\.md$/, "") }));
     }
     baseSha = valeur;
+    if (definition.name === "lieux") dessinerFiche();
     for (const [nom, f] of fichiers) apercusMedia.set(nom, f.url);
     fichiers.clear();
     etatAction.textContent = "Fiche enregistrée. Elle est en attente de mise en ligne.";
@@ -385,7 +464,7 @@ function dessinerFiche() {
   parId("edition-vue").dataset.mode = "formulaire";
   parId("edition-champs").replaceChildren(...definition.fields.map((champ) => creerChamp(champ, donnees)));
   apercu?.arreter();
-  apercu = installerApercu(hote, definition.name, donnees, lireMedia, collection.name === "reglages" && definition.name === "boutique");
+  apercu = installerApercu(hote, definition.name, donnees, lireMedia, collection.name === "reglages" && definition.name === "boutique", saison, lieux);
   parId("edition-titre").textContent = definition.file ? definition.label
     : chemin ? titre() : collection.name === "actus" ? "Écrire une actualité" : "Ajouter une fiche";
   if (collection.folder) {
@@ -468,6 +547,11 @@ async function ouvrir(utilisateur) {
     if (!collection) throw new Error("Cette rubrique n’existe pas. Revenez à l’accueil admin.");
     depot = depotGit(utilisateur, config.branche, config.edition);
     await depot.preparer();
+    if (["equipes", "boutique"].includes(collection.name)) {
+      const ficheSaison = config.collections.find(c => c.name === "reglages").files.find(c => c.name === "inscriptions");
+      saison = (await depot.lire(ficheSaison.file)).data;
+      champsTarifs = ficheSaison.fields.filter(c => c.widget === "number" && c.name !== "annee");
+    }
     parId("edition-rubrique").textContent = collection.label;
     parId("edition-titre").textContent = collection.label;
     parId("edition-description").textContent = collection.description || "";
@@ -479,6 +563,11 @@ async function ouvrir(utilisateur) {
     } else {
       definition = collection.files ? collection.files.find((f) => f.name === nom) : collection;
       if (!definition || (demandeCreation && (!collection.create || !collection.folder))) throw new Error("Cette fiche n’est pas disponible.");
+      if (utiliseLieux(definition.fields)) {
+        const repertoire = config.collections.find(c => c.name === "reglages").files.find(c => c.name === "lieux");
+        lieux = (await depot.lire(repertoire.file)).data.lieux;
+      }
+      parId("edition-description").textContent = definition.description || collection.description || "";
       const fichier = nom || copie;
       if (fichier && !/^[\p{L}\p{N} _.-]+$/u.test(fichier)) throw new Error("Adresse de fiche invalide.");
       const original = definition.file || (fichier && `${collection.folder}/${fichier}.md`);
@@ -502,6 +591,7 @@ async function ouvrir(utilisateur) {
 for (const mode of ["formulaire", "apercu"]) {
   parId(`montrer-${mode}`).addEventListener("click", () => {
     parId("edition-vue").dataset.mode = mode;
+    parId("edition-vue").scrollIntoView({block:"start"});
     for (const autre of ["formulaire", "apercu"]) parId(`montrer-${autre}`).setAttribute("aria-pressed", String(mode === autre));
   });
 }

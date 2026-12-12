@@ -5,6 +5,6 @@ description: "Pour être adhérent du club et suivre tous les entraînements de 
 nominatif: true
 articles:
   - nom: "Adhésion simple"
-    prix: 40
+    prix: "@simple"
 ordre: 4
 ---

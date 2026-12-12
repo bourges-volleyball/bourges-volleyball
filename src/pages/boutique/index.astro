@@ -18,13 +18,8 @@ const prixMin = (c: (typeof ouverts)[number]) => Math.min(...c.data.articles.map
   description="Équipements, adhésions, stages, tournois et buvette du Bourges Volley-Ball : commande en ligne, paiement sécurisé par HelloAsso."
 >
   <section class="page-head wrap">
-    <p class="eyebrow">En ligne</p>
     <h1>Boutique</h1>
-    <p>
-      Textile du club, adhésions, stages, tournois et buvette : tout se
-      {boutiqueEnPause ? " commandera bientôt " : " commande "}ici, en quelques
-      minutes. Le paiement se fait par carte, sur HelloAsso.
-    </p>
+    {!boutiqueEnPause && <p>Textile, adhésions, stages et tournois. Paiement par carte sur HelloAsso.</p>}
     {
       rayons.length > 1 && (
         <nav class="rayons" aria-label="Rayons de la boutique">
@@ -76,17 +71,13 @@ const prixMin = (c: (typeof ouverts)[number]) => Math.min(...c.data.articles.map
     boutiqueEnPause && (
       <section class="section wrap">
         <div class="ferme">
-          <p class="etiquette">Bientôt</p>
-          <h2>La boutique en ligne ouvre bientôt</h2>
-          <p>
-            {lienEnAttendant
-              ? "En attendant, adhésions, inscriptions et commandes se règlent sur la page HelloAsso du club."
-              : "En attendant, écrivez-nous pour une adhésion, une inscription ou une commande."}
-          </p>
+          <h2>La boutique du site est en pause</h2>
+          <p>{lienEnAttendant ? "Retrouvez les offres disponibles sur HelloAsso ou choisissez une équipe pour votre adhésion." : "Contactez le club pour les commandes et les inscriptions."}</p>
           <div class="actions">
+            <a class="btn ghost" href="/nous-rejoindre/"><span>Choisir une équipe</span></a>
             {lienEnAttendant && (
               <a class="btn" href={lienEnAttendant}>
-                <span>Aller sur HelloAsso</span>
+                <span>Voir les offres sur HelloAsso</span>
               </a>
             )}
             <a class="btn ghost" href="/contact/">

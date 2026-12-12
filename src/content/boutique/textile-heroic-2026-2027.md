@@ -1,7 +1,7 @@
 ---
 nom: "Boutique textile Héroïc 2026-2027"
 categorie: equipement
-description: "Joueur, joueuse, parent ou supporter : les articles Joma de la collection Héroïc aux couleurs du club. Une commande groupée part chez l'équipementier à la fermeture, livraison à l'entraînement en décembre. La taille est demandée pour chaque article, sauf les sacs."
+description: "Textile du Bourges Volley-Ball pour la saison 2026-2027."
 fermetureLe: 2026-12-03
 articles:
   - nom: "Sweat"
