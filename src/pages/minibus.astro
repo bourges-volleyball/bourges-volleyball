@@ -1,4 +1,5 @@
 ---
+import Visionneuse from "../components/Visionneuse.astro";
 import Base from "../layouts/Base.astro";
 import medias from "../content/parametres/minibus.json";
 import { readFile } from "node:fs/promises";
@@ -131,11 +132,15 @@ const tarifs = [
     <section class="section wrap" id="photos" aria-labelledby="titre-photos">
       <div class="section-head"><h2 id="titre-photos">Photos du minibus</h2></div>
       <div class="photos">
-        {photos.map(({ photo, legende, width, height }) => (
-          <a href={photo} style={{ "--ratio": width && height ? width / height : 1 }}>
-            <img src={photo} alt={legende} width={width} height={height} loading="lazy" decoding="async" /></a>
+        {photos.map(({ photo, legende, width, height }, i) => (
+          <button type="button" class="vignette" data-grande={photo} data-legende={legende || ""}
+            aria-haspopup="dialog" aria-label={`Agrandir la photo ${i + 1}${legende ? ` du minibus — ${legende}` : " du minibus"}`}
+            style={{ "--ratio": width && height ? width / height : 1 }}>
+            <img src={photo} alt={legende} width={width} height={height} loading="lazy" decoding="async" />
+          </button>
         ))}
       </div>
+      <Visionneuse compact />
     </section>
   )}
 </Base>
@@ -423,11 +428,11 @@ const tarifs = [
   #demande button { cursor: pointer; }
   .note-formulaire { margin: 0; font-size: .9rem; }
   .photos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: .75rem; }
-  .photos a { background:var(--noir-2); display:grid; align-items:center; }
+  .photos .vignette { cursor:zoom-in; border:0; padding:0; min-width:0; background:var(--noir-2); display:grid; align-items:center; }
   .photos img { display: block; width: 100%; height:auto; max-height: 440px; object-fit: contain; background: var(--noir-2); }
   @media (min-width: 800px) {
-    .photos:has(> a:nth-child(3):last-child) { display:flex; align-items:center; justify-content:center; }
-    .photos:has(> a:nth-child(3):last-child) a { display:block; min-width:0; flex:var(--ratio) 1 0; background:none; }
-    .photos:has(> a:nth-child(3):last-child) img { max-height: none; height:auto; }
+    .photos:has(> .vignette:nth-child(3):last-child) { display:flex; align-items:center; justify-content:center; }
+    .photos:has(> .vignette:nth-child(3):last-child) .vignette { display:block; min-width:0; flex:var(--ratio) 1 0; background:none; }
+    .photos:has(> .vignette:nth-child(3):last-child) img { max-height: none; height:auto; }
   }
 </style>
