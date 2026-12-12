@@ -14,7 +14,7 @@ creneaux:
   - jour: "Vendredi"
     horaire: "20h00 – 22h00"
 gymnase: "Gymnase Léo Lagrange"
-tarif: 85
+tarif: "@loisir"
 photo: "../../images/equipes/equipe-2.jpg"
 ---
 
@@ -30,10 +30,4 @@ et en 2016 avec les filles.
 du Cher**. C'est la porte d'entrée pour reprendre le volley, ou pour en
 faire sans la charge d'un championnat régional.
 
-**85 €** la saison, **65 €** pour les étudiants et les demandeurs d'emploi,
-sur justificatif.
-
 Les jeunes peuvent retrouver les créneaux des [M18 filles](/equipes/m18/) et des [M18 garçons](/equipes/m18-garcons/).
-
-Les entraînements ont lieu à **Léo Lagrange**, sauf le mardi soir qui se
-joue à **Yves du Manoir**, 70 rue de Turly.

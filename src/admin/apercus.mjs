@@ -1,3 +1,4 @@
+import { trouverLieu, itineraire } from "../lib/lieux.mjs";
 import MarkdownIt from "markdown-it";
 
 const markdown = new MarkdownIt({ html: false });
@@ -168,10 +169,10 @@ function noeud(tag, attributs, ...contenus) {
         paragraphe("Sur téléphone", "eyebrow"), ecran("ecran-telephone"),
       ];
     },
-    "ecoles-de-sport"(_props, d) {
+    "ecoles-de-sport"(props, d) {
       return [entete("Nous rejoindre", "Écoles de sport", d.intro),
         cartes(d.titre || "Créneaux", lignes(d.creneaux), (c) =>
-          cadre(c.public, paragraphe(c.activite), paragraphe(joint(c.jour, c.horaire, c.lieu), "meta-apercu"))),
+          cadre(c.public, paragraphe(c.activite), paragraphe(joint(c.jour, c.horaire, props.lieu(c.lieu)), "meta-apercu"))),
         paragraphe(d.inscription), d.inscription && appel("Écrivez-nous")];
     },
     "le-club"(_props, d) {
@@ -184,7 +185,7 @@ function noeud(tag, attributs, ...contenus) {
       ];
     },
     equipes(props, d) {
-      const ages = presente(d.ageMin) ? d.ageMin === d.ageMax
+      const ages = presente(d.ageMin) ? d.ageMax >= 99 ? `${d.ageMin} ans et plus` : d.ageMin === d.ageMax
         ? `${d.ageMin} ans` : presente(d.ageMax) ? `${d.ageMin} à ${d.ageMax} ans` : `À partir de ${d.ageMin} ans`
         : "";
       return [
@@ -192,14 +193,14 @@ function noeud(tag, attributs, ...contenus) {
         image(visuel(props, d.photo, "photo"), d.nom || "", "une-apercu"),
         element("dl", "infos-apercu",
           d.coach && element("div", null, element("dt", null, "Encadrement"), element("dd", null, d.coach)),
-          d.gymnase && element("div", null, element("dt", null, "Gymnase"), element("dd", null, d.gymnase)),
-          presente(d.tarif) && element("div", null, element("dt", null, "Licence"), element("dd", null, prix(d.tarif)))),
-        cartes("Entraînements", lignes(d.creneaux), (c) => cadre(c.jour, paragraphe(joint(c.horaire, c.gymnase || d.gymnase)))),
+          d.gymnase && element("div", null, element("dt", null, "Gymnase"), element("dd", null, props.lieu(d.gymnase))),
+          presente(d.tarif) && element("div", null, element("dt", null, "Licence"), element("dd", null, props.tarif(d.tarif)))),
+        cartes("Entraînements", lignes(d.creneaux), (c) => cadre(c.jour, paragraphe(joint(c.horaire, props.lieu(c.gymnase || d.gymnase))))),
         element("div", "corps-apercu", props.widgetFor("body")),
         cartes("L’effectif", lignes(d.effectif), (m) => cadre(m.nom, paragraphe(joint(presente(m.numero) ? `N° ${m.numero}` : "", m.poste)))),
       ];
     },
-    matchs(_props, d) {
+    matchs(props, d) {
       const domicile = d.domicile !== false;
       const bourges = d.equipe || "Bourges Volley-Ball";
       const adversaire = d.adversaire || "Équipe adverse";
@@ -209,7 +210,7 @@ function noeud(tag, attributs, ...contenus) {
         cadre(null, paragraphe(joint(formater(d.date), formater(d.date, formatHeure), domicile ? "Domicile" : "Extérieur"), "meta-apercu"),
           element("div", "rencontre-apercu", element("b", null, domicile ? bourges : adversaire),
             element("span", null, chaine || "reçoit"), element("b", null, domicile ? adversaire : bourges)),
-          paragraphe(joint(d.competition, d.lieu)), chaine && paragraphe(d.sets, "meta-apercu"))];
+          paragraphe(joint(d.competition, props.lieu(d.lieu))), chaine && paragraphe(d.sets, "meta-apercu"))];
     },
     partenaires(props, d) {
       return [entete("Partenaires", "Ils font vivre le club"),
@@ -221,8 +222,8 @@ function noeud(tag, attributs, ...contenus) {
       if (Object.hasOwn(d, "ouverte") || props.reglageBoutique) {
         return [
           entete("Boutique", "En ligne"),
-          cadre(d.ouverte ? "Boutique ouverte" : "La boutique en ligne ouvre bientôt",
-            paragraphe(d.ouverte ? "Les ventes disponibles sont affichées sur cette page." : "Les ventes reprendront à l’ouverture de la boutique."),
+          cadre(d.ouverte ? "Boutique ouverte" : "La boutique du site est en pause",
+            paragraphe(d.ouverte ? "Les ventes disponibles sont affichées sur cette page." : "Retrouvez les offres disponibles sur HelloAsso."),
             !d.ouverte && lien(d.lien, "Aller sur HelloAsso")),
         ];
       }
@@ -235,12 +236,12 @@ function noeud(tag, attributs, ...contenus) {
       return [
         entete(d.nom || "Nouvelle vente", joint("Boutique", textes[d.categorie]), d.description),
         image(visuel(props, d.image, "image") || visuel(props, complement?.photo, "articles", "photo"), "", "une-apercu"),
-        paragraphe(joint(d.quand, d.lieu), "meta-apercu"),
+        paragraphe(joint(d.quand, props.lieu(d.lieu)), "meta-apercu"),
         message && note(message),
         cartes(d.nominatif ? "Choisissez vos places" : "Choisissez vos articles", articles, (a) => cadre(a.nom,
           image(visuel(props, a.photo, "articles", "photo"), "", "petit-visuel-apercu"),
           paragraphe(a.description),
-          element("strong", "prix-apercu", `${prix(a.prix)}${lignes(a.jours).length ? " par jour" : ""}`),
+          element("strong", "prix-apercu", `${props.tarif(a.prix)}${lignes(a.jours).length ? " par jour" : ""}`),
           presente(a.places) && paragraphe(`Capacité : ${a.places} places${lignes(a.jours).length ? " par jour" : ""}`, "meta-apercu"),
           lignes(a.tailles).length > 0 && paragraphe(`Tailles : ${a.tailles.join(", ")}`),
           lignes(a.jours).length > 0 && paragraphe(a.jours.map((jour) => formater(jour)).join(" · ")),
@@ -254,13 +255,32 @@ function noeud(tag, attributs, ...contenus) {
       return [entete(d.titre || "Nouvel album", joint("Galerie", formater(d.date)), d.description),
         album(props, lignes(d.photos))];
     },
-    evenements(_props, d) {
+    inscriptions(_props, d) {
+      return [entete("Nous rejoindre", `Saison ${d.annee}–${Number(d.annee)+1}`, d.consigne),
+        cadre("M13", paragraphe(d.m13Consigne), paragraphe(prix(d.m13))),
+        cadre("Jeunes", paragraphe(joint("M15", prix(d.m15))), paragraphe(joint("M18", prix(d.m18)))),
+        cadre("Seniors FFVolley", paragraphe(joint(prix(d.seniors), "Tarif réduit " + prix(d.seniorsReduit))), lien(d.ffvolley,"Adhérer sur HelloAsso")),
+        cadre("Ufolep", paragraphe(joint(prix(d.loisir), "Tarif réduit " + prix(d.loisirReduit))),
+          paragraphe(joint("YEPS", prix(d.yeps), "Tarif réduit avec YEPS", prix(d.yepsReduit))), lien(d.ufolep, "Adhérer sur HelloAsso")),
+        cadre("Sans compétition", paragraphe(prix(d.simple)), lien(d.sansCompetition,"Adhésion simple")),
+        cadre("Préparer son inscription", paragraphe(d.pieces), paragraphe(d.reglement))];
+    },
+    evenements(props, d) {
       const horaire = d.dateFin ? `jusqu’au ${formater(d.dateFin)}` : d.avecHeure ? formater(d.date, formatHeure) : "";
-      return [entete("Agenda", "Ce qui arrive"),
+      return [entete("Agenda"), d.aLaUne && note("À la une de l’accueil jusqu’à la fin de l’événement."), image(visuel(props, d.affiche), d.titre || "", "affiche-apercu"),
         cadre(null, paragraphe(formater(d.date), "date-apercu"),
           paragraphe(textes[d.type] || d.type || "Événement", "eyebrow"),
-          element("h2", null, d.titre || "Nouvel événement"), paragraphe(joint(horaire, d.lieu), "meta-apercu"),
-          paragraphe(d.description), lien(d.lien, "S’inscrire ou en savoir plus"))];
+          element("h2", null, d.titre || "Nouvel événement"), paragraphe(joint(horaire && d.heureFin && !d.dateFin ? `de ${horaire} à ${d.heureFin}` : horaire, props.lieu(d.lieu)), "meta-apercu"),
+          paragraphe(d.description), d.complet ? appel("Inscriptions complètes") : lien(d.lien, "S’inscrire ou en savoir plus"))];
+    },
+    lieux(_props, d) {
+      const liste = lignes(d.lieux);
+      const fiche = l => cadre(l.nom || "Nouveau lieu",
+        paragraphe(l.adresse), paragraphe(l.acces, "meta-apercu"),
+        lien(itineraire(l), "Itinéraire"));
+      return [entete("Nos gymnases", "Contact"),
+        ...liste.filter(l => l.contact).map(fiche),
+        cartes("Lieux masqués sur la page Contact", liste.filter(l => !l.contact), fiche)];
     },
     minibus(props, d) {
       const contrat = visuel(props, d.contrat, "contrat");
@@ -281,7 +301,7 @@ function noeud(tag, attributs, ...contenus) {
 
 export const typesApercus = Object.keys(apercus);
 
-export function installerApercu(hote, nom, data, getAsset, reglageBoutique) {
+export function installerApercu(hote, nom, data, getAsset, reglageBoutique, saison = {}, lieux = []) {
   const cadreApercu = hote.shadowRoot || hote.attachShadow({ mode: "open" });
   if (!cadreApercu.firstChild) {
     cadreApercu.append(noeud("link", { rel: "stylesheet", href: "/admin/apercu.css" }), noeud("div"));
@@ -292,6 +312,8 @@ export function installerApercu(hote, nom, data, getAsset, reglageBoutique) {
   let requis = false;
   const props = {
     getAsset, reglageBoutique,
+    lieu: nom => trouverLieu(lieux, nom)?.nom || nom,
+    tarif: v => prix(typeof v === "string" && v.startsWith("@") ? saison[v.slice(1)] : v),
     widgetFor(nom) {
       const zone = document.createElement("div");
       zone.innerHTML = markdown.render(String(data[nom] || ""));

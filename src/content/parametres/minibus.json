@@ -1,4 +1,8 @@
 {
-  "photos": [],
+  "photos": [
+    { "photo": "/images/uploads/minibus-bvb-avant.jpg", "legende": "Le minibus neuf places du BVB vu de trois quarts avant" },
+    { "photo": "/images/uploads/minibus-bvb-arriere.jpg", "legende": "Vue arrière et côté passager du minibus" },
+    { "photo": "/images/uploads/minibus-bvb-club.jpg", "legende": "Deux membres du club présentent le maillot devant le minibus" }
+  ],
   "contrat": ""
 }

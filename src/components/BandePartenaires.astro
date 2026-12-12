@@ -31,12 +31,9 @@ const niveaux = [
       groupes.principal.length === 0 && (
         <div class="tier">
           <h3>Partenaire principal</h3>
-          <a class="libre" href="/partenaires/">
+          <a class="libre" href={detail ? "#devenir-partenaire" : "/partenaires/#devenir-partenaire"}>
             <span class="libre-titre">Cet emplacement est libre</span>
-            <span class="libre-detail">
-              Logo sur les maillots et la banderole du gymnase &mdash;
-              devenir partenaire
-            </span>
+            <span class="libre-detail">Découvrez la formule partenaire principal</span>
           </a>
         </div>
       )
@@ -68,7 +65,7 @@ const niveaux = [
                       {avecLogo && <div class="plogo avec-logo">{contenu}</div>}
                       <h4>{p.data.nom}</h4>
                       {p.data.description && <p>{p.data.description}</p>}
-                      {p.data.lien && <a class="lien" href={p.data.lien}>Visiter le site<span class="hors-ecran"> de {p.data.nom}</span></a>}
+                      {p.data.lien && <a class="lien" href={p.data.lien}>Visiter le site<span class="hors-ecran"> · {p.data.nom}</span></a>}
                     </article>
                   );
                   return p.data.lien ? (

@@ -182,7 +182,7 @@ collections:
               - { name: "activite", label: "Ce qu'on y fait", widget: "string", hint: "Commencez par le nom de l'activité : le planning n'en garde que le début, jusqu'à la première virgule (par exemple « Soft volley »)." }
               - { name: "jour", label: "Jour", widget: "select", options: ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"] }
               - { name: "horaire", label: "Horaire", widget: "string", hint: "Par exemple : 17h00 – 18h00." }
-              - { name: "lieu", label: "Lieu", widget: "string" }
+              - { name: "lieu", label: "Lieu", widget: "lieu" }
           - { name: "inscription", label: "Comment s'inscrire", widget: "string", hint: "Par exemple : Pour s'inscrire ou se renseigner : (le lien « Écrivez-nous » vers la page Contact suit)." }
       - name: "le-club"
         label: "Le club : histoire et palmarès"
@@ -247,7 +247,7 @@ collections:
           label: "Âge minimum",
           widget: "number",
           value_type: "int",
-          hint: "Sert au sélecteur d'âge de la page Nous rejoindre.",
+          hint: "Âge atteint pendant l’année de début de saison. Le site l’utilise pour proposer l’équipe selon l’année de naissance.",
         }
       - {
           name: "ageMax",
@@ -272,9 +272,9 @@ collections:
         fields:
           - { name: "jour", label: "Jour", widget: "select", options: ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"] }
           - { name: "horaire", label: "Horaire", widget: "string", hint: "Par exemple : 20h00 – 22h00. Le planning range les créneaux d'un jour selon l'heure de début." }
-          - { name: "gymnase", label: "Gymnase ce jour-là", widget: "string", required: false, hint: "Seulement s'il n'est pas celui de l'équipe, indiqué plus bas." }
+          - { name: "gymnase", label: "Gymnase ce jour-là", widget: "lieu", required: false, hint: "Seulement s'il n'est pas celui de l'équipe, indiqué plus bas." }
           - { name: "partageFFVolley", label: "Créneau commun FFVolley et UFOLEP", widget: "boolean", default: false, required: false }
-      - { name: "gymnase", label: "Gymnase", widget: "string" }
+      - { name: "gymnase", label: "Gymnase", widget: "lieu" }
       - { name: "coach", label: "Encadrement", widget: "string", required: false }
       - {
           name: "tarif",
@@ -324,7 +324,7 @@ collections:
   - name: "matchs"
     label: "Matchs"
     label_singular: "un match"
-    description: "Les matchs FFVolley (seniors et M18) arrivent tout seuls, avec leurs scores et le classement : ne les saisissez pas ici. Cette rubrique sert aux autres : Ufolep, coupes, amicaux, tournois. Rouvrez le match après la rencontre pour ajouter le score."
+    description: "Les rencontres déjà importées de la FFVolley et de l’Ufolep apparaissent automatiquement. Ajoutez ici les autres matchs, puis rouvrez leur fiche pour renseigner le score."
     folder: "src/content/matchs"
     preview_path: "matchs/"
     create: true
@@ -349,7 +349,7 @@ collections:
           default: true,
         }
       - { name: "competition", label: "Compétition", widget: "string" }
-      - { name: "lieu", label: "Lieu", widget: "string", required: false }
+      - { name: "lieu", label: "Lieu", widget: "lieu", required: false }
       - {
           name: "scoreNous",
           label: "Sets gagnés par Bourges",
@@ -457,7 +457,7 @@ collections:
           hint: "Affiche ou photo de la vente. Sans visuel, la boutique montre la photo du premier article.",
         }
       - { name: "quand", label: "Date et horaires", widget: "string", required: false, hint: "Pour un stage ou un tournoi. Par exemple : Du 26 au 30 octobre, de 8h30 à 17h." }
-      - { name: "lieu", label: "Lieu", widget: "string", required: false }
+      - { name: "lieu", label: "Lieu", widget: "lieu", required: false }
       - {
           name: "ouvertureLe",
           label: "Ouverture",
@@ -609,7 +609,7 @@ collections:
   - name: "evenements"
     label: "Agenda"
     label_singular: "un événement"
-    description: "Les rendez-vous du club : tournois, stages, assemblée générale, soirées, repas. Pas les matchs : ils sont sur la page Matchs. Un événement passé disparaît tout seul de l'agenda."
+    description: "Ajoutez un tournoi, un stage ou un rendez-vous du club. L’événement disparaîtra de l’agenda une fois terminé. Pour une rencontre sportive, utilisez la rubrique Matchs."
     folder: "src/content/evenements"
     preview_path: "agenda/"
     create: true
@@ -642,7 +642,11 @@ collections:
           default: true,
           hint: "Décochez pour un stage ou un week-end, où l'heure n'a pas de sens.",
         }
-      - { name: "lieu", label: "Lieu", widget: "string", required: false }
+      - { name: "lieu", label: "Lieu", widget: "lieu", required: false }
+      - { name: "heureFin", label: "Heure de fin le même jour", widget: "string", required: false, pattern: ["^([01][0-9]|2[0-3]):[0-5][0-9]$", "Saisissez une heure comme 23:00."] }
+      - { name: "complet", label: "Inscriptions complètes", widget: "boolean", default: false, required: false }
+      - { name: "affiche", label: "Affiche de l’événement", widget: "image", required: false }
+      - { name: "aLaUne", label: "Mettre à la une de l’accueil", widget: "boolean", default: false, required: false, hint: "Le prochain événement coché passe devant les actualités avec son affiche. Il disparaît de la une une fois terminé." }
       - {
           name: "type",
           label: "Type",
@@ -657,16 +661,57 @@ collections:
             ],
         }
       - { name: "description", label: "Description", widget: "text" }
-      - { name: "lien", label: "Lien (inscription, infos)", widget: "string", required: false, pattern: ["^https?://", "L'adresse doit commencer par https://"], hint: "Par exemple la page de la vente dans la boutique, pour s'inscrire à un tournoi ou un stage. Affiche le bouton « S'inscrire ou en savoir plus »." }
+      - { name: "lien", label: "Lien (inscription, infos)", widget: "string", required: false, pattern: ["^https?://", "L'adresse doit commencer par https://"], hint: "Indiquez le lien d’inscription ou d’information. Si les inscriptions sont complètes, le site masque ce lien." }
 
   # Reglages : la boutique (lue par src/lib/donnees.ts) et les poules
   # FFVolley (lues par scripts/ffvb.mjs avant chaque construction du site)
   - name: "reglages"
     label: "Réglages"
-    description: "L'ouverture de la boutique, et les poules FFVolley à revoir une fois par saison, en septembre."
+    description: "Gérez les tarifs de la saison, le minibus, la boutique et les compétitions."
     files:
+      - name: "inscriptions"
+        label: "Inscriptions et tarifs de la saison"
+        description: "Modifiez ici les tarifs et les liens HelloAsso. Les fiches qui utilisent un tarif de la saison seront mises à jour ensemble lors de la publication."
+        file: "src/content/parametres/inscriptions.json"
+        preview_path: "nous-rejoindre/"
+        fields:
+          - { name: annee, label: "Année de début de saison", widget: number, min: 2020, max: 2100, hint: "Pour 2026-2027, indiquez 2026. Vérifiez également les liens HelloAsso." }
+          - { name: m13, label: "M13 après accord du club (€)", widget: number, min: 1, step: 0.01 }
+          - { name: m15, label: "M15 (€)", widget: number, min: 1, step: 0.01 }
+          - { name: m18, label: "M18 (€)", widget: number, min: 1, step: 0.01 }
+          - { name: seniors, label: "Seniors FFVolley (€)", widget: number, min: 1, step: 0.01 }
+          - { name: seniorsReduit, label: "Seniors FFVolley au tarif réduit (€)", widget: number, min: 1, step: 0.01 }
+          - { name: loisir, label: "Ufolep adultes (€)", widget: number, min: 1, step: 0.01 }
+          - { name: loisirReduit, label: "Ufolep au tarif réduit (€)", widget: number, min: 1, step: 0.01 }
+          - { name: yeps, label: "Ufolep avec YEPS (€)", widget: number, min: 1, step: 0.01 }
+          - { name: yepsReduit, label: "Ufolep au tarif réduit avec YEPS (€)", widget: number, min: 1, step: 0.01 }
+          - { name: simple, label: "Adhésion simple (€)", widget: number, min: 1, step: 0.01 }
+          - { name: ffvolley, label: "Lien HelloAsso – FFVolley", widget: string, pattern: ["^https://(www[.])?helloasso[.]com/associations/bourges-volley/adhesions/[^ ]+$", "Collez le lien de l’adhésion HelloAsso du Bourges Volley."] }
+          - { name: ufolep, label: "Lien HelloAsso – Ufolep", widget: string, pattern: ["^https://(www[.])?helloasso[.]com/associations/bourges-volley/adhesions/[^ ]+$", "Collez le lien de l’adhésion HelloAsso du Bourges Volley."] }
+          - { name: sansCompetition, label: "Lien HelloAsso – adhésion simple", widget: string, pattern: ["^https://(www[.])?helloasso[.]com/associations/bourges-volley/adhesions/[^ ]+$", "Collez le lien de l’adhésion HelloAsso du Bourges Volley."] }
+          - { name: consigne, label: "Séances d’essai", widget: text }
+          - { name: m13Consigne, label: "Surclassement M13", widget: text }
+          - { name: pieces, label: "Pièces à fournir", widget: text }
+          - { name: reglement, label: "Modalités de règlement", widget: text }
+      - name: "lieux"
+        label: "Gymnases et lieux"
+        description: "Enregistrez les lieux ici avant de les choisir dans les autres fiches. Le premier gymnase affiché sur la page Contact apparaît aussi en bas du site."
+        file: "src/content/parametres/lieux.json"
+        preview_path: "contact/#gymnases"
+        fields:
+          - name: "lieux"
+            label: "Répertoire du club"
+            label_singular: "un lieu"
+            widget: "list"
+            fields:
+              - { name: nom, label: "Nom du lieu", widget: string }
+              - { name: adresse, label: "Adresse complète", widget: string, hint: "Indiquez le numéro, la rue, le code postal et la ville." }
+              - { name: maps, label: "Lien Google Maps (facultatif)", widget: string, required: false, hint: "Laissez ce champ vide pour calculer l’itinéraire à partir de l’adresse. Pour indiquer une entrée précise, collez ici son lien Google Maps." }
+              - { name: acces, label: "Informations pratiques (facultatif)", widget: text, required: false }
+              - { name: contact, label: "Afficher dans Nos gymnases sur la page Contact", widget: boolean, default: false }
       - name: "minibus"
         label: "Minibus : photos et contrat"
+        description: "Ajoutez les photos du véhicule et le contrat vierge au format PDF. Pour réserver une date, ouvrez le planning du minibus depuis l’accueil admin."
         file: "src/content/parametres/minibus.json"
         preview_path: "minibus/"
         fields:
@@ -682,12 +727,14 @@ collections:
           - { name: "contrat", label: "Contrat type (PDF)", widget: "file", required: false, hint: "Déposez le modèle vierge destiné aux associations." }
       - name: "boutique"
         label: "Boutique : ouverte ou en pause"
+        description: "Vous pouvez préparer les ventes pendant la pause. La boutique acceptera les commandes après la publication de la réouverture."
         file: "src/data/boutique.json"
         preview_path: "boutique/"
         fields:
-          - { name: "ouverte", label: "Boutique ouverte", widget: "boolean", default: false, hint: "Interrupteur éteint, la boutique est en pause : elle disparaît du menu, ses pages annoncent son ouverture prochaine et aucune commande n'est possible. Les ventes restent dans la rubrique Boutique, prêtes à rouvrir." }
-          - { name: "lien", label: "En attendant : page HelloAsso du club", widget: "string", required: false, pattern: ["^https://", "L'adresse doit commencer par https://"], hint: "Pendant la pause, un bouton « Aller sur HelloAsso » y envoie les visiteurs, et le bouton « S'inscrire » de la page Nous rejoindre aussi." }
+          - { name: "ouverte", label: "Boutique ouverte", widget: "boolean", default: false, hint: "Interrupteur éteint, la boutique est en pause : les visiteurs sont orientés vers HelloAsso et aucune commande sur le site n’est possible. Les ventes restent dans la rubrique Boutique, prêtes à rouvrir." }
+          - { name: "lien", label: "En attendant : page HelloAsso du club", widget: "string", required: false, pattern: ["^https://", "L'adresse doit commencer par https://"], hint: "Lien général pendant la pause. Les liens directs sont dans Inscriptions et tarifs de la saison." }
       - name: "ffvb"
+        description: "Vérifiez les poules au début de la saison pour que les bonnes rencontres s’affichent sur le site."
         label: "Matchs FFVolley : saison et poules"
         file: "src/data/ffvb-poules.json"
         preview_path: "matchs/"

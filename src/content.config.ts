@@ -1,5 +1,14 @@
 import { defineCollection, z } from "astro:content";
+import saison from "./content/parametres/inscriptions.json";
 import { glob } from "astro/loaders";
+import { nomLieu } from "./lib/rencontre.mjs";
+
+const lieuConnu = z.string().transform((v): string => nomLieu(v));
+
+// Une référence partagée ou, pour une offre ponctuelle, un prix propre à la fiche.
+const prixSaison = z.preprocess((v) =>
+  typeof v === "string" && v.startsWith("@") && Object.hasOwn(saison, v.slice(1))
+    ? saison[v.slice(1) as keyof typeof saison] : v, z.number().positive());
 
 /* Adresse web saisie dans l'administration : seules http(s) passent. Un lien
    « javascript: » executerait du code chez le visiteur qui clique dessus. */
@@ -44,10 +53,10 @@ const equipes = defineCollection({
     niveau: z.string(),
     federation: z.enum(["FFVolley", "UFOLEP"]).default("FFVolley"),
     // gymnase d'un creneau : seulement s'il differe de celui de l'equipe
-    creneaux: z.array(z.object({ jour: z.string(), horaire: z.string(), gymnase: facultatif(z.string()), partageFFVolley: z.boolean().default(false) })),
-    gymnase: z.string(),
+    creneaux: z.array(z.object({ jour: z.string(), horaire: z.string(), gymnase: facultatif(lieuConnu), partageFFVolley: z.boolean().default(false) })),
+    gymnase: lieuConnu,
     coach: z.string().optional(),
-    tarif: z.number(),
+    tarif: prixSaison,
     photo: image().optional(),
     // Composition de l equipe. Le poste et le numero sont facultatifs :
     // toutes les sections ne les suivent pas, notamment chez les jeunes.
@@ -71,7 +80,7 @@ const matchs = defineCollection({
     adversaire: z.string(),
     domicile: z.boolean().default(true),
     competition: z.string(),
-    lieu: z.string().optional(),
+    lieu: lieuConnu.optional(),
     // Scores absents tant que le match n'est pas joué : c'est ce qui
     // distingue une rencontre à venir d'un résultat.
     scoreNous: z.number().optional(),
@@ -107,7 +116,7 @@ const boutique = defineCollection({
     description: z.string(),
     image: image().optional(),
     quand: facultatif(z.string()),
-    lieu: facultatif(z.string()),
+    lieu: facultatif(lieuConnu),
     ouvertureLe: facultatif(z.coerce.date()),
     fermetureLe: facultatif(z.coerce.date()),
     // Coche : chaque place achetee demande le nom de la personne, et les questions
@@ -120,7 +129,7 @@ const boutique = defineCollection({
         z.object({
           nom: z.string(),
           description: facultatif(z.string()),
-          prix: z.number().positive(),
+          prix: prixSaison,
           photo: image().optional(),
           places: facultatif(z.number().int().min(0)),
           tailles: z.array(z.string()).optional(),
@@ -158,7 +167,11 @@ const evenements = defineCollection({
     dateFin: z.coerce.date().optional(),
     // Une assemblee generale a une heure ; un stage sur deux jours, non.
     avecHeure: z.boolean().default(true),
-    lieu: z.string().optional(),
+    heureFin: facultatif(z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/)),
+    complet: z.boolean().default(false),
+    aLaUne: z.boolean().default(false),
+    affiche: facultatif(z.string().regex(/^\/images\/uploads\/[\w.-]+\.(?:png|webp|gif|jpe?g|avif)$/i)),
+    lieu: lieuConnu.optional(),
     type: z.enum(["tournoi", "vie du club", "stage", "autre"]).default("autre"),
     description: z.string(),
     lien: lienWeb.optional(),
@@ -230,7 +243,7 @@ const pageEcoles = defineCollection({
     titre: z.string(),
     intro: z.string(),
     creneaux: z
-      .array(z.object({ public: z.string(), activite: z.string(), jour: z.string(), horaire: z.string(), lieu: z.string() }))
+      .array(z.object({ public: z.string(), activite: z.string(), jour: z.string(), horaire: z.string(), lieu: lieuConnu }))
       .default([]),
     inscription: z.string(),
   }),

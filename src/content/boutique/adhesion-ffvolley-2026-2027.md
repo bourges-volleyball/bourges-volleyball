@@ -9,15 +9,15 @@ nominatif: true
 articles:
   - nom: "Seniors prénationale et régionale"
     description: "Nés en 2008 ou avant"
-    prix: 145
+    prix: "@seniors"
   - nom: "Seniors prénationale et régionale, tarif réduit"
     description: "Étudiants et demandeurs d'emploi, justificatif demandé. Nés en 2008 ou avant"
-    prix: 125
+    prix: "@seniorsReduit"
   - nom: "M18 filles et garçons (FFVolley et Ufolep)"
     description: "Nés en 2009, 2010 ou 2011"
-    prix: 125
+    prix: "@m18"
   - nom: "M15 filles et garçons (FFVolley et Ufolep)"
     description: "Nés en 2012 ou 2013"
-    prix: 115
+    prix: "@m15"
 ordre: 2
 ---

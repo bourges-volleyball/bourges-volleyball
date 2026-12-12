@@ -209,7 +209,8 @@ const { aVenir, resultats } = Astro.props;
   const rencontres = [...document.querySelectorAll<HTMLElement>("#match .prochain")];
   const actuelle = rencontres.find((r) => Date.parse(r.dataset.jusqua!) > Date.now());
   rencontres.forEach((r) => (r.hidden = r !== actuelle));
-  document.querySelector<HTMLElement>("#match .sans-match")!.hidden = !!actuelle;
+  const sansMatch = document.querySelector<HTMLElement>("#match .sans-match");
+  if (sansMatch) sansMatch.hidden = !!actuelle;
 
   const bloc = actuelle?.querySelector<HTMLElement>(".countdown");
   if (bloc?.dataset.echeance) {
@@ -217,9 +218,11 @@ const { aVenir, resultats } = Astro.props;
     const cible = (s: string) => bloc.querySelector<HTMLElement>(`[data-${s}]`)!;
     const pad = (n: number) => String(n).padStart(2, "0");
 
+    let minuterie: number;
     const tick = () => {
       const restant = Math.floor((echeance - Date.now()) / 1000);
       if (restant <= 0) {
+        window.clearInterval(minuterie);
         bloc.remove();
         return;
       }
@@ -227,10 +230,7 @@ const { aVenir, resultats } = Astro.props;
       cible("h").textContent = pad(Math.floor(restant / 3600) % 24);
       cible("m").textContent = pad(Math.floor(restant / 60) % 60);
     };
+    minuterie = window.setInterval(tick, 30_000);
     tick();
-    /* Une fois par minute suffit : sur un decompte de plusieurs jours, le
-       chiffre des secondes etait le seul a bouger, donc le seul a attirer
-       l'oeil — pour l'information la moins utile de la rangee. */
-    setInterval(tick, 30_000);
   }
 </script>

@@ -5,12 +5,16 @@
 import { Image, Picture } from "astro:assets";
 import { getEntry } from "astro:content";
 import type { CollectionEntry } from "astro:content";
-import { diaporama, vignette, vignetteAffiche } from "../lib/donnees";
+import { type agenda, diaporama, heure, vignette, vignetteAffiche } from "../lib/donnees";
 
 interface Props {
   actus?: CollectionEntry<"actus">[];
+  evenements?: Awaited<ReturnType<typeof agenda>>;
 }
-const { actus = [] } = Astro.props;
+const { actus = [], evenements = [] } = Astro.props;
+const dateUne = (date: Date) => date.toLocaleDateString("fr-FR", {
+  weekday: "short", day: "numeric", month: "short", timeZone: "Europe/Paris"
+});
 
 const PHOTOS = (await diaporama()).map((p) => ({
   img: p.data.photo,
@@ -58,10 +62,25 @@ const t = (await getEntry("pageAccueil", "accueil"))!.data;
     </div>
 
     {
-      actus.length > 0 && (
-        <aside class="fil" aria-label="Dernières actualités">
+      (actus.length > 0 || evenements.length > 0) && (
+        <aside class="fil" aria-label="À la une">
           <p class="etiquette"><span>À la une</span></p>
           <ul>
+            {evenements.map(e => (
+              <li class="evenement" data-jusqua={e.jusqua.toISOString()}>
+                <a href={`/agenda/#${e.id}`}>
+                  {e.affiche && <img src={e.affiche} alt="" width="128" height="128" />}
+                  <span class="infos">
+                    <time datetime={e.date.toISOString()}>
+                      {dateUne(e.date)}
+                      {e.avecHeure && !e.dateFin && ` · ${heure(e.date)}${e.heureFin ? " – " + e.heureFin.replace(":", "h") : ""}`}
+                    </time>
+                    <span class="titre">{e.titre}</span>
+                    {e.complet && <span class="complet">Inscriptions complètes</span>}
+                  </span>
+                </a>
+              </li>
+            ))}
             {actus.map((a) => (
               <li>
                 <a href={`/actus/${a.id}/`}>
@@ -314,6 +333,23 @@ const t = (await getEntry("pageAccueil", "accueil"))!.data;
     line-height: 1.12;
   }
   .fil li a:hover .titre { color: var(--signal); }
+  /* Une seule place pour l’agenda. Quand l’événement expire, le suivant
+     prend sa place ou la troisième actualité redevient visible. */
+  .fil .evenement:not([hidden]) ~ .evenement,
+  .fil:has(.evenement:not([hidden])) li:not(.evenement):nth-child(n+3 of :not(.evenement)) { display:none; }
+  .fil:not(:has(li:not([hidden]))) { display:none; }
+  .fil li.evenement a:has(img) { grid-template-columns: clamp(5rem, 27%, 7.5rem) minmax(0, 1fr); align-items:center; }
+  .fil li.evenement img { width:100%; height:auto; grid-row:auto; max-height:9rem; object-fit:contain; filter:none; }
+  .evenement .infos { display:grid; gap:.3rem; justify-items:start; }
+  .evenement .titre { font-size:1.38rem; line-height:1.04; overflow-wrap:anywhere; }
+  .evenement time { color:var(--fg); font-size:.75rem; letter-spacing:.045em; }
+  .evenement .complet { color:var(--signal); font-size:.85rem; font-weight:700; }
+  .fil li img.affiche { object-fit:contain; }
+  @media(max-width:420px) {
+    .fil { padding:.85rem; }
+    .fil li.evenement a:has(img) { grid-template-columns: 29% minmax(0,1fr); gap:.6rem; }
+    .evenement .titre { font-size:1.13rem; }
+  }
   .tout {
     justify-self: start;
     text-decoration: none;

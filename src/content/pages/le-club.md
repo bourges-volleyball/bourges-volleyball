@@ -1,16 +1,10 @@
 ---
 surtitre: Depuis plus de quarante ans
 intro: >-
-  Au volley, un point ne se gagne jamais seul : il faut quelqu’un pour recevoir, quelqu’un pour
-  passer, quelqu’un pour conclure. Un club tient exactement de la même manière — joueurs, coachs,
-  arbitres, parents et bénévoles. Le Bourges Volley-Ball fait vivre ce sport dans le Cher depuis
-  plus de quarante ans, en compétition comme en loisir. Convivialité, esprit d’équipe, formation et
-  performance : ce sont les maîtres mots du club.
+  À Bourges, l’histoire du club commence avec l’US Berry Volley-Ball. En 2007, il prend le
+  nom de Bourges Volley-Ball. Aujourd’hui, joueurs, entraîneurs, arbitres, parents et bénévoles
+  font vivre le volley dans le Cher, en compétition comme en loisir.
 chiffres:
-  - valeur: '162'
-    legende: licenciés en 2021-2022
-  - valeur: 60+
-    legende: jeunes M15 et M18
   - valeur: '2'
     legende: 'fédérations : FFVolley et Ufolep'
   - valeur: '2007'
@@ -52,11 +46,6 @@ histoire:
       avec un groupe rajeuni, huit recrues et un nouveau coach. Pari gagné : elle est championne de
       R2 et remonte en Régionale 1. Les seniors masculins finissent 2es de Régionale 1 et décrochent
       la montée, au bout d’une soirée de suspense devant un gymnase Léo Lagrange plein.
-  - date: 2026-2027
-    titre: Les garçons en prénationale
-    texte: >-
-      L’équipe de Régionale 1 seniors masculins monte en prénationale cette saison. Les filles,
-      elles, retrouvent la Régionale 1.
   - date: Aujourd’hui
     titre: Du volley pour tous
     texte: >-

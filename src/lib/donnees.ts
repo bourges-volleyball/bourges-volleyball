@@ -1,4 +1,5 @@
 import { getCollection, getEntry } from "astro:content";
+import { nomLieu } from "./rencontre.mjs";
 import ffvb from "../data/ffvb.json";
 import ufolep from "../data/ufolep.json";
 import reglageBoutique from "../data/boutique.json";
@@ -105,7 +106,7 @@ export function nomClubMatch(m: MatchIdentifie) {
 
 export function libelleMatch(m: MatchIdentifie, equipes = [m.data.equipe]) {
   const federation = federationMatch(m);
-  if (federation === "FFVolley") return ["FFVB", ...equipes].join(" · ");
+  if (federation === "FFVolley") return ["FFVolley", ...equipes].join(" · ");
   if (federation === "UFOLEP") {
     const noms = equipes.map((nom) => {
       const code = codeBvb(nom);
@@ -127,7 +128,8 @@ function rencontresImportees(matchs: RencontreImportee[], source: "ffvb" | "ufol
       adversaire: m.adversaire,
       domicile: m.domicile,
       competition: m.competition,
-      lieu: m.lieu ?? undefined,
+      lieu: m.domicile && m.lieu ? nomLieu(m.lieu) : m.lieu ?? undefined,
+      lieuDuRepertoire: m.domicile,
       scoreNous: m.scoreNous ?? undefined,
       scoreEux: m.scoreEux ?? undefined,
       sets: m.sets,
@@ -156,7 +158,7 @@ export async function matchs() {
   ].join("|");
   const depuisScore = new Set(importes.map(cle));
   const saisis = (await getCollection("matchs"))
-    .map((m) => ({ id: m.id, data: { ...m.data, sourceId: undefined, forfait: false } }))
+    .map((m) => ({ id: m.id, data: { ...m.data, sourceId: undefined, forfait: false, lieuDuRepertoire: true } }))
     .filter((m) => federationMatch(m) !== "UFOLEP" || !depuisScore.has(cle(m)));
   const tous = [...rencontresImportees(FFVB.matchs, "ffvb"), ...importes, ...saisis];
   const joues = tous
@@ -310,6 +312,11 @@ export async function agenda(limite?: number) {
     const federation = federationMatch(m);
     return {
       type: "match" as const,
+      id: m.id,
+      complet: false,
+      aLaUne: false,
+      heureFin: undefined,
+      affiche: undefined,
       categorie: m.data.equipe,
       domicile: m.data.domicile,
       federation,
@@ -332,17 +339,29 @@ export async function agenda(limite?: number) {
     };
   });
 
+  const finEvenement = (e: typeof evts[number]) => {
+    if (e.data.dateFin || !e.data.heureFin || !e.data.avecHeure) return new Date((e.data.dateFin ?? e.data.date).getTime() + 86400000);
+    const [h,m] = e.data.heureFin.split(":").map(Number);
+    const local = e.data.date.toLocaleTimeString("fr-FR", { timeZone: FUSEAU, hour: "2-digit", minute: "2-digit" });
+    const [dh,dm] = local.split(":").map(Number);
+    return new Date(e.data.date.getTime() + ((h-dh)*60 + m-dm)*60000);
+  };
   const depuisEvts = evts
-    .filter((e) => (e.data.dateFin ?? e.data.date).getTime() >= maintenant)
+    .filter((e) => finEvenement(e).getTime() >= maintenant)
     .map((e) => ({
       type: e.data.type,
+      id: e.id,
+      complet: e.data.complet,
+      aLaUne: e.data.aLaUne,
+      heureFin: e.data.heureFin,
+      affiche: e.data.affiche,
       domicile: undefined,
       federation: undefined,
       libelle: LIBELLE_TYPE[e.data.type] ?? "Événement",
       equipes: [],
       categorie: LIBELLE_TYPE[e.data.type] ?? "Événement",
       date: e.data.date,
-      jusqua: new Date((e.data.dateFin ?? e.data.date).getTime() + 86400000),
+      jusqua: finEvenement(e),
       dateFin: e.data.dateFin,
       avecHeure: e.data.avecHeure,
       titre: e.data.titre,

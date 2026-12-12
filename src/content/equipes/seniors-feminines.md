@@ -10,6 +10,6 @@ creneaux:
   - jour: "Mercredi"
     horaire: "20h00 – 22h00"
 gymnase: "Gymnase Léo Lagrange"
-tarif: 145
+tarif: "@seniors"
 photo: "../../images/equipes/equipe-3.jpg"
 ---

@@ -87,10 +87,10 @@ export function depotGit(utilisateur, production, edition, envoyer = fetch) {
 
   async function changements() {
     const [publique, travail] = await Promise.all([tete(production), tete(edition)]);
-    if (!travail || publique === travail) return { version: travail, fiches: [], enAttente: false };
+    if (!travail || publique === travail) return { base: publique, version: travail, fiches: [], enAttente: false };
     const resultat = await requete(`/compare/${publique}...${travail}`);
     const fiches = (resultat.files || []).filter(({ filename }) => /^(src\/content\/.*\.(md|json)|src\/data\/(boutique|ffvb-poules)\.json)$/.test(filename));
-    return { version: travail, fiches, enAttente: Boolean(resultat.files?.length) };
+    return { base: publique, version: travail, fiches, enAttente: Boolean(resultat.files?.length) };
   }
 
   async function publier(version) {
@@ -102,8 +102,8 @@ export function depotGit(utilisateur, production, edition, envoyer = fetch) {
     }
   }
 
-  async function lire(path) {
-    const fichier = await meta(path);
+  async function lire(path, version = edition) {
+    const fichier = await meta(path, version);
     if (!fichier?.sha) throw new Error("Cette fiche n’existe plus.");
     const contenu = fichier.content || (await requete(`/git/blobs/${fichier.sha}`)).content;
     return { sha: fichier.sha, data: decodeFiche(path, texteBlob(contenu)) };
@@ -153,6 +153,17 @@ export function depotGit(utilisateur, production, edition, envoyer = fetch) {
 
   return {
     lister: async (folder) => (await meta(folder) || []).filter((entree) => entree.type === "file"),
+    incluse: async (avant, apres) => {
+      if (![avant, apres].every(v => /^[a-f0-9]{40}$/.test(v))) return false;
+      const r = await requete(`/compare/${avant}...${apres}`);
+      return r.status === "ahead" || r.status === "identical";
+    },
+    echecNetlify: async sha => {
+      try {
+        const r = await requete(`/commits/${sha}/status`);
+        return r.statuses?.some(s => /netlify/i.test(s.context) && ["failure","error"].includes(s.state)) || false;
+      } catch { return false; }
+    },
     lire, media, sauver, preparer, changements, publier,
   };
 }

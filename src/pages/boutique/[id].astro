@@ -1,4 +1,6 @@
 ---
+import Itineraire from "../../components/Itineraire.astro";
+import saison from "../../content/parametres/inscriptions.json";
 import Base from "../../layouts/Base.astro";
 import { Image, getImage } from "astro:assets";
 import { getCollection } from "astro:content";
@@ -14,6 +16,10 @@ const rayon = RAYONS.find((r) => r.id === d.categorie)!;
 // Boutique en pause : la page reste (les actus et l'agenda y renvoient),
 // sans formulaire
 const ouverte = !boutiqueEnPause && venteOuverte(d);
+const terminee = Boolean(d.fermetureLe && d.fermetureLe.getTime() + 86400000 <= Date.now());
+const adhesion = d.categorie === "adhesion";
+const lienExterne = adhesion ? (c.id === "adhesion-simple" ? saison.sansCompetition :
+  c.id.startsWith("adhesion-ufolep-") ? saison.ufolep : c.id.startsWith("adhesion-ffvolley-") ? saison.ffvolley : lienEnAttendant) : lienEnAttendant;
 const pasEncore = d.ouvertureLe && d.ouvertureLe.getTime() > Date.now();
 // Version agrandie des photos, ouverte d'un clic : jamais plus grande que l'original
 const grandes = await Promise.all(
@@ -55,12 +61,12 @@ const vente = {
 
 <Base titre={d.nom} description={d.description}>
   <section class="page-head wrap">
-    <p class="eyebrow"><a href={`/boutique/#${d.categorie}`}>Boutique · {rayon.titre}</a></p>
+    <p class="eyebrow"><a href={boutiqueEnPause || !ouverte ? "/boutique/" : `/boutique/#${d.categorie}`}>Boutique · {rayon.titre}</a></p>
     <h1>{d.nom}</h1>
-    <p>{d.description}</p>
+    {!terminee && <p data-offre>{d.description}</p>}
     {
-      (d.quand || d.lieu || d.fermetureLe) && (
-        <dl class="infos">
+      !terminee && (d.quand || d.lieu || d.fermetureLe) && (
+        <dl class="infos" data-offre>
           {d.quand && (
             <div>
               <dt>Quand</dt>
@@ -70,7 +76,7 @@ const vente = {
           {d.lieu && (
             <div>
               <dt>Où</dt>
-              <dd>{d.lieu}</dd>
+              <dd>{d.lieu}<br /><Itineraire lieu={d.lieu} /></dd>
             </div>
           )}
           {d.fermetureLe && (
@@ -85,33 +91,20 @@ const vente = {
   </section>
 
   <section class="section wrap">
-    {
-      boutiqueEnPause ? (
-        <div class="ferme">
-          <h2>Commandes en ligne bientôt ouvertes</h2>
-          <p>
-            {lienEnAttendant
-              ? "En attendant, cette vente se règle sur la page HelloAsso du club."
-              : "En attendant, écrivez-nous pour commander ou vous inscrire."}
-          </p>
-          <div class="actions">
-            {lienEnAttendant && (
-              <a class="btn" href={lienEnAttendant}>
-                <span>Aller sur HelloAsso</span>
-              </a>
-            )}
-            <a class="btn ghost" href="/contact/">
-              <span>Nous écrire</span>
-            </a>
-          </div>
+    <div class="ferme" data-ferme data-limite={d.fermetureLe?.toISOString()} hidden={!terminee && !pasEncore}>
+      <h2>{pasEncore ? `Ouverture le ${dateLongue(d.ouvertureLe!)}` : d.categorie === "stage" || d.categorie === "tournoi" || adhesion ? "Inscriptions closes" : "Vente terminée"}</h2>
+      <a class="btn ghost" href="/boutique/"><span>Retour à la boutique</span></a>
+    </div>
+    {boutiqueEnPause && !terminee && !pasEncore && (
+      <div class="ferme" data-offre>
+        <h2>{adhesion ? "Choisissez votre mode d’inscription" : "La boutique du site est en pause"}</h2>
+        {adhesion && c.id.startsWith("adhesion-ffvolley-") && <p>{saison.m13Consigne} <a href="/contact/?sujet=surclassement">Contacter le club pour les M13</a></p>}
+        <div class="actions">
+          {lienExterne && <a class="btn" href={lienExterne}><span>{adhesion ? "Adhérer sur HelloAsso" : "Voir les offres sur HelloAsso"}</span></a>}
+          <a class="btn ghost" href={adhesion ? "/contact/?sujet=inscription" : "/contact/"}><span>{adhesion ? "Demander un dossier" : "Nous écrire"}</span></a>
         </div>
-      ) : (
-        <div class="ferme" data-ferme hidden={ouverte}>
-          <h2>{pasEncore ? `Ouverture le ${dateLongue(d.ouvertureLe!)}` : "Cette vente est fermée"}</h2>
-          <a class="btn ghost" href="/boutique/"><span>Voir les autres ventes</span></a>
-        </div>
-      )
-    }
+      </div>
+    )}
 
     {/* Sans data-vente en pause : le script ne s'attache pas au formulaire */}
     <form class="commande" data-vente={boutiqueEnPause ? undefined : JSON.stringify(vente)} hidden={!ouverte}>
@@ -211,6 +204,11 @@ const vente = {
     }[];
   };
 
+  const fin = document.querySelector<HTMLElement>("[data-ferme]")!;
+  if (fin.dataset.limite && Date.parse(fin.dataset.limite) + 86400000 <= Date.now()) {
+    document.querySelectorAll<HTMLElement>("[data-offre]").forEach(el => {el.hidden = true});
+    fin.hidden = false;
+  }
   const form = document.querySelector<HTMLFormElement>("form[data-vente]");
   if (form) {
     const vente: Vente = JSON.parse(form.dataset.vente!);

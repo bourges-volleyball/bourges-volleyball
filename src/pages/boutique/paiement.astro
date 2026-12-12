@@ -9,7 +9,7 @@ import Base from "../../layouts/Base.astro";
   <section class="page-head wrap">
     <p class="eyebrow">Boutique</p>
     <h1 data-titre>Vérification du paiement…</h1>
-    <p data-texte>Un instant : nous demandons à HelloAsso où en est votre paiement.</p>
+    <p data-texte>Nous vérifions votre paiement auprès de HelloAsso.</p>
   </section>
 
   <section class="section wrap">
@@ -112,19 +112,10 @@ import Base from "../../layouts/Base.astro";
       return;
     }
 
-    if (c) {
-      dire(
-        "Le paiement n’a pas abouti",
-        "Rien n’a été débité. Vous pouvez reprendre votre commande depuis la boutique.",
-      );
-      $("[data-retour]").setAttribute("href", `/boutique/${encodeURIComponent(campagne)}/`);
-      $("[data-retour]").firstElementChild!.textContent = "Reprendre ma commande";
-    } else {
-      dire(
-        "Commande introuvable",
-        "Si vous avez payé, vous avez reçu un reçu de HelloAsso par mail. Pour toute question, écrivez-nous.",
-      );
-    }
+    dire(c?.statut === "en attente" ? "Paiement en cours de vérification" : "Paiement non confirmé",
+      "Vérifiez votre e-mail de confirmation HelloAsso ou contactez le club avant de recommencer.");
+    $("[data-retour]").setAttribute("href", "/contact/?sujet=autre");
+    $("[data-retour]").firstElementChild!.textContent = "Contacter le club";
   }
 
   verifier(0);

@@ -7,9 +7,8 @@
 <title>Guide de l'administration - Bourges Volley-Ball</title>
 <link rel="icon" href="/images/logo-bvb.png" />
 <!-- Guide des benevoles, aux couleurs du site (memes polices et couleurs que
-     src/styles/global.css). Le PDF a cote (guide-administration-bvb.pdf) est
-     l'impression de cette page : apres une modification, le regenerer avec
-     « Imprimer > Enregistrer en PDF » depuis le navigateur. -->
+     src/styles/global.css). Le PDF téléchargeable reprend le texte des rubriques.
+     Après modification, régénérer le guide PDF avant publication. -->
 <style>
 @font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(/admin/polices/barlow-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url(/admin/polices/barlow-latin-600-normal.woff2) format("woff2")}
@@ -42,7 +41,13 @@ img{max-width:100%;height:auto;display:block}
 .entete nav a:hover{color:var(--signal)}
 
 .titre{padding-block:clamp(2.5rem,7vw,4.5rem) 2rem}
-.titre h1{font-size:clamp(2.8rem,9vw,5.2rem);margin-top:.6rem}
+.titre h1{font-size:clamp(2rem,11vw,5.2rem);margin-top:.6rem}
+@media (max-width:540px){
+  .entete .wrap{flex-wrap:wrap}
+  .entete nav{width:100%;margin-left:0;gap:.65rem 1rem}
+  .sommaire ol{grid-template-columns:1fr}
+  .adresse{overflow-wrap:anywhere}
+}
 .titre h1 em{font-style:italic;color:var(--signal)}
 .titre p{color:var(--fg-2);font-size:1.18rem;max-width:44rem;margin:1.1rem 0 0}
 
@@ -174,12 +179,12 @@ td{color:var(--fg-2)}
     <li><b>1</b><span>Ouvrez une fiche</span><small>Choisissez une rubrique et vérifiez le résultat dans l’aperçu à côté du formulaire.</small></li>
     <li><b>2</b><span>Enregistrez la fiche</span><small>Cliquez sur Enregistrer. Passez ensuite aux autres pages à modifier.</small></li>
     <li><b>3</b><span>Mettez le site en ligne</span><small>Revenez à l’accueil admin. Cliquez une seule fois sur Mettre en ligne pour publier tous les changements enregistrés.</small></li>
-    <li><b>4</b><span>C'est en ligne</span><small>rechargez la page du site pour voir le changement.</small></li>
+    <li><b>4</b><span>Vérifiez la publication</span><small>Attendez « Site à jour », puis ouvrez le site.</small></li>
   </ol>
 
   <h3>Ce que le site fait tout seul</h3>
   <ul>
-    <li><strong>Les matchs FFVolley</strong> (seniors et M18), leurs scores, le détail des sets et les classements sont repris du site de la fédération, à chaque mise en ligne. Le lundi matin, le site se met en ligne tout seul s'il y a du nouveau (un score, un match déplacé) ; sinon il ne dépense rien.</li>
+    <li><strong>Les calendriers FFVolley et Ufolep</strong> sont actualisés à la mise en ligne. Vérifiez la page Matchs avant d’ajouter une rencontre pour éviter les doublons.</li>
     <li><strong>Le planning de la semaine</strong> se construit avec les créneaux des équipes et des écoles de sport : rien à saisir à part.</li>
     <li><strong>Le calendrier se tient à jour</strong> : un match ou un événement passé disparaît des pages « à venir », sans que personne n'y touche.</li>
     <li><strong>Les ventes de la boutique s'ouvrent et se ferment</strong> aux dates que vous avez indiquées.</li>
@@ -188,7 +193,7 @@ td{color:var(--fg-2)}
 
   <div class="note">
     <p><b>Bon à savoir</b></p>
-    <p>Sur le forfait Netlify à crédits, une mise en ligne en production utilise 15 crédits. Les fiches restent en attente jusqu’à ce qu’un bénévole clique sur <strong>Mettre en ligne</strong>. Les mises à jour automatiques des résultats suivent leur propre calendrier.</p>
+    <p>Les mises en ligne en production consomment des crédits Netlify. Regroupez les changements pour limiter leur nombre. Les fiches restent en attente jusqu’à ce qu’un bénévole clique sur <strong>Mettre en ligne</strong>. Les mises à jour automatiques des résultats suivent leur propre calendrier.</p>
   </div>
 </section>
 
@@ -219,8 +224,10 @@ td{color:var(--fg-2)}
       <tr><td>Actualités</td><td>Les articles de la page Actualités et de l'accueil.</td></tr>
       <tr><td>Photos de l'accueil</td><td>Les grandes photos qui défilent en haut de l'accueil.</td></tr>
       <tr><td>Textes des pages</td><td>Le texte d'accueil, l'histoire et le palmarès du club, les écoles de sport de la Ville.</td></tr>
-      <tr><td>Équipes</td><td>Chaque équipe : créneaux, coach, tarif, photo, effectif.</td></tr>
-      <tr><td>Matchs</td><td>Seulement les matchs hors FFVolley : Ufolep, coupes, amicaux.</td></tr>
+      <tr><td>Gymnases et lieux</td><td>Les adresses et les itinéraires des salles proposées dans les formulaires.</td></tr>
+      <tr><td>Équipes</td><td>Les horaires, le gymnase, les entraîneurs, la photo et l’effectif.</td></tr>
+      <tr><td>Inscriptions et tarifs de la saison</td><td>Année de départ, consignes, tarifs partagés, réductions YEPS et liens directs HelloAsso.</td></tr>
+      <tr><td>Matchs</td><td>Les rencontres absentes des calendriers importés, par exemple un match amical.</td></tr>
       <tr><td>Partenaires</td><td>Les logos et liens des partenaires.</td></tr>
       <tr><td>Boutique</td><td>Les ventes : équipements, adhésions, stages, tournois, buvette.</td></tr>
       <tr><td>Galerie</td><td>Les albums photo : un par tournoi, match, stage ou soirée.</td></tr>
@@ -246,13 +253,15 @@ td{color:var(--fg-2)}
   <p>Le formulaire est à gauche et l’<strong>aperçu de la fiche</strong> à droite. Il se met à jour pendant la saisie et reprend la présentation de l’élément sur le site. Sur téléphone, passez de <strong>Formulaire</strong> à <strong>Aperçu du site</strong> avec les boutons en haut de la fiche.</p>
   <div class="note">
     <p><b>Plusieurs bénévoles peuvent intervenir</b></p>
-    <p>Le récapitulatif <strong>Modifications en attente</strong> regroupe les fiches de tous les bénévoles. Vérifiez la liste avant de mettre en ligne.</p>
+    <p>Le compteur indique le nombre de fiches en attente pour tous les bénévoles. Ouvrez-le pour voir les ajouts, changements et suppressions. Si la liste change, relisez-la avant de confirmer. Une seule confirmation publie l’ensemble du lot.</p>
+    <p>« Mise en ligne en cours » indique que la demande a été envoyée. « Site à jour » confirme que la nouvelle version est accessible. Si la publication reste non confirmée, actualisez la page. En cas d’échec, prévenez le responsable du site avant de recommencer.</p>
   </div>
 </section>
 
 <section id="actus" class="wrap">
   <p class="eyebrow">05</p>
   <h2>Les actualités</h2>
+  <p>Le résumé est visible en tête de l’article. Commencez le texte par une information nouvelle. Le bouton <strong>Planning</strong> ajoute le lien vers les horaires actualisés automatiquement depuis les fiches des équipes.</p>
   <p>Sur l’accueil admin, choisissez <strong>Écrire une actualité</strong>. L’aperçu vous permet de vérifier le résumé, la photo de une et le texte de l’article.</p>
   <ul>
     <li><strong>Titre</strong> court, qui donne envie de lire.</li>
@@ -285,6 +294,8 @@ td{color:var(--fg-2)}
 <section id="agenda" class="wrap">
   <p class="eyebrow">07</p>
   <h2>L'agenda</h2>
+  <p>Pour annoncer un rendez-vous sur la page d’accueil, cochez <strong>Mettre à la une de l’accueil</strong>. L’affiche, le titre et les horaires viennent de la même fiche. Si plusieurs événements sont cochés, le plus proche apparaît en premier. À la fin de l’événement, le suivant prend sa place ou les trois actualités habituelles reviennent.</p>
+  <p>Pour une soirée, indiquez l’heure de fin sous la forme <strong>23:00</strong>. Ajoutez une affiche si vous en avez une. Cochez <strong>Inscriptions complètes</strong> pour remplacer le lien d’inscription par cette mention.</p>
   <p>La page Agenda montre les <strong>événements du club</strong> : tournois, stages, assemblée générale, soirées, repas. Les matchs n'y figurent pas, ils ont leur page.</p>
   <ul>
     <li><strong>Date et heure</strong> du début. Pour un événement sur plusieurs jours, remplissez aussi la <strong>date de fin</strong> et décochez <strong>Afficher l'heure</strong>.</li>
@@ -297,22 +308,22 @@ td{color:var(--fg-2)}
 <section id="matchs" class="wrap">
   <p class="eyebrow">08</p>
   <h2>Les matchs</h2>
-  <p><strong>Les matchs FFVolley arrivent tout seuls</strong> : seniors masculins, seniors féminines, M18 filles et garçons, avec les scores, le détail des sets et le classement de chaque poule. Ne les saisissez pas.</p>
-  <p>La rubrique <strong>Matchs</strong> sert aux autres rencontres : <strong>Ufolep, coupes, matchs amicaux</strong>.</p>
+  <p>Consultez d’abord la page <strong>Matchs</strong> du site. Les rencontres des compétitions FFVolley et Ufolep suivies par le club sont importées automatiquement.</p>
+  <p>Pour une rencontre absente de ces calendriers, ouvrez <strong>Matchs saisis par le club</strong>.</p>
   <ol>
-    <li>Avant la rencontre : « + un match », remplissez la date, l'équipe, l'adversaire, domicile ou extérieur. Laissez les scores vides.</li>
-    <li>Après la rencontre : rouvrez le match et ajoutez les sets gagnés de chaque côté, et si vous voulez le détail des sets.</li>
+    <li>Avant la rencontre, cliquez sur <strong>Ajouter une fiche</strong>. Précisez la date, l’équipe, l’adversaire et le lieu. Indiquez si le match se joue à domicile ou à l’extérieur. Laissez les scores vides.</li>
+    <li>Après la rencontre, indiquez le nombre de sets gagnés par chaque équipe. Vous pouvez aussi ajouter le détail des sets.</li>
   </ol>
   <div class="note">
     <p><b>Le nom de l'équipe compte</b></p>
-    <p>Écrivez-le toujours de la même façon (par exemple « Ufolep ») : c'est lui qui range le match dans le bon onglet de la page Matchs.</p>
+    <p>Reprenez le nom affiché sur la page Matchs, par exemple « UFOLEP BVB3 ». Le site s’en sert pour classer les rencontres par équipe.</p>
   </div>
   <h3>Chaque début de saison</h3>
   <p>En septembre, quand la FFVolley publie les poules de la nouvelle saison, il faut dire au site où trouver chaque équipe : une équipe qui monte ou qui descend change de poule, et l'adresse change avec la saison.</p>
   <ol>
     <li>Sur <span class="adresse">ffvbbeach.org</span>, ouvrez les résultats de la ligue (ou de la fédération pour une équipe en national), puis le <strong>calendrier de la poule</strong> de l'équipe.</li>
     <li>Copiez l'adresse de cette page, dans la barre d'adresse du navigateur. Elle ressemble à <span class="adresse">…vbspo_calendrier.php?saison=2027/2028&amp;codent=LICE&amp;poule=PNM</span></li>
-    <li>Dans l'administration, rubrique <strong>Réglages</strong>, ouvrez <strong>Matchs FFVolley : saison et poules</strong> et collez l'adresse dans la ligne de l'équipe. Une nouvelle équipe engagée ? « Ajouter une équipe ». Une équipe qui ne joue plus en FFVolley ? Supprimez sa ligne.</li>
+    <li>Dans <strong>Compétitions FFVolley</strong>, ouvrez <strong>Saison et poules suivies</strong> et collez l'adresse dans la ligne de l'équipe. Une nouvelle équipe engagée ? « Ajouter une équipe ». Une équipe qui ne joue plus en FFVolley ? Supprimez sa ligne.</li>
     <li>Enregistrez la fiche, puis cliquez sur <strong>Mettre en ligne</strong> depuis l’accueil admin. La page Matchs reprend les nouvelles poules à la fin de la construction.</li>
   </ol>
 </section>
@@ -355,7 +366,7 @@ td{color:var(--fg-2)}
     <li><strong>Une nouvelle édition</strong> (le tournoi de l'an prochain, le stage des prochaines vacances) : ouvrez l’ancienne vente, choisissez <strong>Dupliquer</strong> dans le menu en haut de la fiche, puis <strong>changez le nom</strong> et les dates. La copie repart avec toutes ses places et ses propres commandes.</li>
   </ul>
   <h3>Mettre la boutique en pause</h3>
-  <p>Depuis l’accueil admin, ouvrez <strong>Ouverture de la boutique</strong>. Éteignez l’interrupteur <strong>Boutique ouverte</strong>, enregistrez, puis mettez en ligne. La page annonce la prochaine ouverture et les commandes sont suspendues. Le champ <strong>En attendant</strong> peut renvoyer les visiteurs vers la page HelloAsso du club. Pour rouvrir, rallumez l’interrupteur, enregistrez puis mettez en ligne.</p>
+  <p>Depuis l’accueil admin, ouvrez <strong>Ouverture de la boutique</strong>. Éteignez l’interrupteur <strong>Boutique ouverte</strong>, enregistrez, puis mettez en ligne. La boutique reste visible dans le menu et indique la pause. Les ventes terminées restent closes. Le champ <strong>En attendant</strong> peut renvoyer les visiteurs vers la page HelloAsso du club. Pour rouvrir, rallumez l’interrupteur, enregistrez puis mettez en ligne.</p>
   <div class="attention">
     <p><b>Une vente, un seul endroit</b></p>
     <p>Quand une vente est sur le site et la boutique ouverte, fermez le formulaire HelloAsso correspondant : sinon on peut commander des deux côtés, et les places d'un stage seraient vendues deux fois. Pendant la pause, au contraire, laissez-les ouverts : c'est là que le site envoie les visiteurs.</p>
@@ -365,9 +376,10 @@ td{color:var(--fg-2)}
 <section id="minibus" class="wrap">
   <p class="eyebrow">10</p>
   <h2>Le minibus</h2>
+  <p>Les associations voient les six prochains mois et les horaires réservés. Le nom de l’emprunteur et le motif restent confidentiels. Une demande reçue par formulaire ne bloque aucun créneau.</p>
   <ol>
     <li>Dans <strong>Planning et réservations</strong>, indiquez les dates et horaires, puis choisissez le type de blocage. Cochez <strong>Bloquer des journées entières</strong> pour réserver des jours complets. L’aperçu indique ce que le public verra pour les dates saisies.</li>
-    <li>Le site affiche <strong>Réservé</strong> dès l’enregistrement de la réservation. Les détails internes restent dans l’administration. Utilisez <strong>Modifier</strong> ou <strong>Libérer</strong> depuis la liste des dates bloquées.</li>
+    <li>La réservation est visible dès l’enregistrement, sans passer par <strong>Mettre en ligne</strong>. Le jour est indiqué comme réservé ou occupé en partie, selon les horaires. Utilisez <strong>Modifier</strong> ou <strong>Libérer</strong> depuis la liste des dates bloquées.</li>
     <li>Dans <strong>Photos et contrat</strong>, ajoutez les photos et le contrat vierge en PDF. Vérifiez l’aperçu, enregistrez la fiche, puis intégrez-la à la prochaine mise en ligne groupée.</li>
   </ol>
 </section>
@@ -400,7 +412,10 @@ td{color:var(--fg-2)}
   <p class="eyebrow">12</p>
   <h2>Équipes, partenaires, textes</h2>
   <ul>
-    <li><strong>Équipes</strong> : en début de saison, mettez à jour les créneaux, le coach, le tarif et la photo. L'effectif (joueurs, postes, numéros) est facultatif.</li>
+    <li>Dans <strong>Inscriptions et tarifs de la saison</strong>, saisissez l’année de début, les montants et les adresses des formulaires d’adhésion. L’année sert à orienter les visiteurs par année de naissance. Pour les M13, le site affiche le tarif et invite les familles à demander l’accord du club avant de payer. Vérifiez les montants dans HelloAsso, qui reste indépendant du site.</li>
+    <li>Les fiches équipes et ventes d’adhésion peuvent reprendre un tarif de saison. Pour une offre indépendante, choisissez <strong>Saisir un montant</strong>. Un album doit contenir au moins une photo, une vente au moins un article et une équipe au moins un créneau.</li>
+    <li>Dans <strong>Gymnases et lieux</strong>, enregistrez le nom et l’adresse d’une salle avant de la sélectionner dans une autre fiche. Le bouton <strong>Itinéraire</strong> utilise l’adresse ou le lien Google Maps si vous en indiquez un. Testez-le dans l’aperçu. La première salle cochée pour la page Contact apparaît aussi en bas du site.</li>
+    <li><strong>Équipes</strong> — en début de saison, mettez à jour les créneaux, le coach et la photo. L'effectif (joueurs, postes, numéros) est facultatif.</li>
     <li><strong>Créneaux</strong> : choisissez le jour dans la liste et écrivez l'horaire sous la forme <code>20h00 – 22h00</code>. Ils s'affichent sur la fiche de l'équipe, sur la page Nous rejoindre et sur la page <strong>Planning</strong>, qui montre toute la semaine du club. Remplissez <strong>Gymnase ce jour-là</strong> seulement si ce créneau n'a pas lieu dans le gymnase habituel de l'équipe.</li>
     <li><strong>Photo d'équipe</strong> : une photo de groupe, en largeur de préférence, 1600 px au moins. Elle s'affiche en tête de la fiche, à côté des infos de l'équipe. Une photo presque carrée est légèrement recadrée (un peu de plafond et de sol en moins) ; les joueurs restent toujours visibles.</li>
     <li><strong>Partenaires</strong> : nom, niveau (principal, officiel, institutionnel), lien et logo. Un logo en PNG à fond transparent rend mieux.</li>
@@ -417,7 +432,7 @@ td{color:var(--fg-2)}
     <li><strong>Des photos d'origine</strong>, jamais passées par WhatsApp ou Messenger.</li>
     <li><strong>Demandez l'accord</strong> avant de publier la photo ou le nom d'un enfant.</li>
     <li><strong>Pas de données personnelles</strong> dans une actualité : ni téléphone ni adresse de particulier.</li>
-    <li><strong>Vérifiez sur le site</strong> trois minutes après la mise en ligne.</li>
+    <li>Quand le tableau affiche <strong>Site à jour</strong>, cliquez sur <strong>Voir le site à jour</strong> et vérifiez les pages concernées.</li>
     <li><strong>Un doute, un bug ?</strong> Prévenez la personne qui s'occupe du site avant de tenter une réparation.</li>
   </ul>
 </section>

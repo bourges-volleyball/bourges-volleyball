@@ -1,4 +1,6 @@
 ---
+import Surclassement from "../../components/Surclassement.astro";
+import saison from "../../content/parametres/inscriptions.json";
 import Base from "../../layouts/Base.astro";
 import { Image } from "astro:assets";
 import { equipes } from "../../lib/donnees";
@@ -13,13 +15,9 @@ const liste = await equipes();
   <section class="page-head wrap">
     <p class="eyebrow">Saison en cours</p>
     <h1>Les équipes</h1>
-    <p>
-      Chaque équipe s’entraîne dans un gymnase et sur des créneaux précis.
-      Deux séances d’essai sont possibles avant de prendre la licence,
-      quel que soit le groupe.
-    </p>
-    <p>Pour une inscription M13 sur surclassement, <a href="/contact/?sujet=surclassement">contactez le club</a>.</p>
-    <a class="btn ghost" href="/planning/"><span>Voir le planning de la semaine</span></a>
+    <p>{saison.consigne}</p>
+    <Surclassement />
+    <a class="btn ghost" href="/planning/"><span>Planning des entraînements</span></a>
   </section>
 
   <section class="section wrap">

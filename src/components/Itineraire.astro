@@ -1,0 +1,18 @@
+---
+import { itineraire, trouverLieu } from "../lib/lieux.mjs";
+import { destination, lieux } from "../lib/rencontre.mjs";
+interface Props { lieu?: string; local?: boolean; equipe?: string; }
+const { lieu, local = true, equipe } = Astro.props;
+const adresse = destination(lieu, local);
+const recherche = [lieu, equipe].filter(Boolean).join(" ");
+const url = adresse ? itineraire(trouverLieu(lieux, lieu))
+  : "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(recherche);
+---
+{lieu && <a class="trajet" href={url} target="_blank" rel="noopener noreferrer" aria-label={`${adresse ? "Itinéraire vers" : "Chercher sur la carte"} ${adresse || recherche} (nouvelle fenêtre)`}>
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+  {adresse ? "Itinéraire" : "Voir sur la carte"}
+</a>}
+<style>
+  .trajet{display:inline-flex;align-items:center;gap:.22rem;min-height:2.4rem;color:var(--signal);font:600 .94rem/1.3 "Barlow Semi Condensed",sans-serif;text-decoration:underline;text-underline-offset:.2em;text-transform:none;letter-spacing:normal}
+  .trajet:hover{color:var(--fg)}
+</style>

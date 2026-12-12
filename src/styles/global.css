@@ -34,6 +34,9 @@
 
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
+main :where(section,article,div,h2,h3,form)[id]{scroll-margin-top:5.5rem}
+:where(input,textarea,select,button,a):focus{scroll-margin-block:5.5rem}
+:where(main) :where(input,textarea,select){max-width:100%}
 /* Un element masque le reste, meme si une regle lui donne un display */
 [hidden]{display:none !important}
 body{

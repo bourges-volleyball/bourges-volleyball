@@ -1,0 +1,17 @@
+{
+  "lieux": [
+    {
+      "reference": "Gymnase Léo Lagrange",
+      "nom": "Gymnase Léo Lagrange",
+      "adresse": "33 rue du 1er Régiment d’Artillerie, 18000 Bourges",
+      "contact": true
+    },
+    {
+      "reference": "Gymnase Yves du Manoir",
+      "nom": "Gymnase Yves du Manoir",
+      "adresse": "70–74 Rue de Turly, 18000 Bourges",
+      "acces": "Section loisir Ufolep le mardi soir",
+      "contact": true
+    }
+  ]
+}

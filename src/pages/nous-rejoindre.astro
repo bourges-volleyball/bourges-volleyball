@@ -1,108 +1,80 @@
 ---
 import Base from "../layouts/Base.astro";
+import Itineraire from "../components/Itineraire.astro";
+import Surclassement from "../components/Surclassement.astro";
+import TarifsReduits from "../components/TarifsReduits.astro";
+import s from "../content/parametres/inscriptions.json";
 import { getEntry } from "astro:content";
-import { equipes, boutiqueEnPause, lienEnAttendant } from "../lib/donnees";
-
+import { equipes } from "../lib/donnees";
 const liste = await equipes();
 const ecoles = (await getEntry("pageEcoles", "ecoles-de-sport"))?.data;
-
-/* Les âges proposés sont déduits des équipes, pas fixés à la main :
-   proposer un âge qu'aucun groupe n'accueille ouvrait la page sur un vide.
-   Si le club crée un jour une école de volley, la liste s'étendra seule. */
-const AGE_PLANCHER = Math.min(...liste.map((e) => e.data.ageMin));
-const AGE_ADULTE = 18;
-const AGES = Array.from(
-  { length: Math.max(1, AGE_ADULTE - AGE_PLANCHER + 1) },
-  (_, i) => AGE_PLANCHER + i,
-);
-const defaut = AGE_PLANCHER;
-// Boutique en pause : on adhere en attendant sur la page HelloAsso du club
-const inscrire = boutiqueEnPause ? (lienEnAttendant ?? "/boutique/") : "/boutique/#adhesion";
+const annees = Array.from({length:8},(_,i) => s.annee - 11 - i);
 ---
 
-<Base
-  titre="Nous rejoindre"
-  description="Trouvez votre créneau au Bourges Volley-Ball selon votre âge : catégorie, horaires, gymnase et tarif. Deux séances d'essai gratuites."
->
+<Base titre="Nous rejoindre" description="Choisissez votre équipe par année de naissance, trouvez les horaires et les tarifs, demandez un essai ou adhérez au Bourges Volley-Ball.">
   <section class="page-head wrap">
-    <p class="eyebrow">Étape 1 &mdash; trouver son créneau</p>
+    <p class="eyebrow">Saison {s.annee}–{s.annee+1}</p>
     <h1>Nous rejoindre</h1>
-    <p>Pour une inscription M13 sur surclassement, <a href="/contact/?sujet=surclassement">contactez le club</a>.</p>
-    <p>
-      Donnez un âge, vous avez immédiatement la catégorie, les horaires,
-      le gymnase et le tarif. Deux séances d'essai gratuites, sans licence
-      et sans engagement.
-    </p>
+    <p>{s.consigne}</p>
   </section>
-
-  <section class="section wrap">
+  <section class="section wrap choix">
     <div class="picker">
       <div>
-        <label for="age">Âge du futur licencié</label>
-        <select id="age">
-          {
-            AGES.map((a) => (
-              <option value={a} selected={a === defaut}>
-                {a === 18 ? "18 ans et +" : `${a} ans`}
-              </option>
-            ))
-          }
+        <label for="annee">Année de naissance</label>
+        <select id="annee" data-saison={s.annee}>
+          <option value="">Choisir l’année</option>
+          {annees.map(an => <option value={an}>{an}{an === s.annee - 18 ? " ou avant" : ""}</option>)}
         </select>
       </div>
-      <p class="aide">
-        Le club accueille à partir de {AGE_PLANCHER} ans. Les créneaux se
-        mettent à jour automatiquement.
-      </p>
+      <p class="aide">Sélectionnez une année pour voir les équipes, les créneaux et les tarifs.<br />
+        <a href="#ecoles-de-sport">Fit et soft volley pour adultes · Découverte du volley pour les jeunes</a></p>
     </div>
-
-    <p class="compte" id="compte" hidden></p>
-
-    <div id="resultats" aria-live="polite">
+    <noscript><a class="lien" href="/equipes/">Consulter les fiches des équipes</a><Surclassement /></noscript>
+    <div id="resultats">
+      <article class="resultat" id="surclassement" hidden>
+        <div class="res-top"><h2>M13</h2><p class="res-sub">Surclassement uniquement</p></div>
+        <div>
+          <strong>Enfants nés en {s.annee - 12} ou {s.annee - 11} · Licence à {s.m13} €</strong>
+          <Surclassement />
+        </div>
+      </article>
+      <nav id="choix-groupe" hidden aria-label="Groupes proposés">
+        {liste.map(e => <a href={`#groupe-${e.id}`}>{e.data.nom}</a>)}
+      </nav>
       {
-        liste.map((e) => (
-          <article class="resultat" data-min={e.data.ageMin} data-max={e.data.ageMax} hidden>
-            <div class="res-top">
-              <h2>{e.data.nom}</h2>
-              <p class="res-sub">{e.data.niveau}</p>
-            </div>
+        liste.map(e => (
+          <article id={`groupe-${e.id}`} class="resultat" data-min={e.data.ageMin} data-max={e.data.ageMax} hidden>
+            <div class="res-top"><h2>{e.data.nom}</h2><p class="res-sub">{e.data.niveau}</p></div>
             <dl class="faits">
-              <div>
-                <dt>Entraînements</dt>
-                <dd>
-                  {e.data.creneaux.map((c) => (
-                    <span class="créneau">
-                      {c.jour} <b class="mono">{c.horaire}</b>
-                      {c.gymnase && <span class="ou">{c.gymnase}</span>}
-                    </span>
-                  ))}
-                </dd>
-              </div>
-              <div>
-                <dt>Gymnase</dt>
-                <dd>{e.data.gymnase}</dd>
-              </div>
-              {e.data.coach && (
-                <div>
-                  <dt>Encadrement</dt>
-                  <dd>{e.data.coach}</dd>
-                </div>
-              )}
-              <div>
-                <dt>Saison complète</dt>
-                <dd>{e.data.tarif} &euro;<span class="precision">licence et assurance comprises</span></dd>
+              <div><dt>Entraînements</dt><dd>
+                {e.data.creneaux.map(c => <span class="créneau">{c.jour} <b class="mono">{c.horaire}</b>
+                  {c.gymnase && <span class="ou">{c.gymnase} <Itineraire lieu={c.gymnase} /></span>}
+                </span>)}
+              </dd></div>
+              <div><dt>Gymnase habituel</dt><dd>{e.data.gymnase}<br /><Itineraire lieu={e.data.gymnase} /></dd></div>
+              {e.data.coach && <div><dt>Encadrement</dt><dd>{e.data.coach}</dd></div>}
+              <div><dt>Saison complète</dt>
+                <dd>{e.data.tarif} €<span class="precision">Licence et assurance comprises</span>
+                <TarifsReduits equipe={e.id} /></dd>
               </div>
             </dl>
             <div class="res-cta">
-              <a class="btn" href={inscrire}><span>S&rsquo;inscrire</span></a>
-              <a class="btn ghost" href="/contact/?sujet=essai"><span>Venir essayer</span></a>
+              <a class="btn" href={e.data.federation === "UFOLEP" ? s.ufolep : s.ffvolley}><span>Adhérer sur HelloAsso</span></a>
+              <a class="btn ghost" href={`/contact/?sujet=inscription&equipe=${encodeURIComponent(e.id)}#demande`}><span>Demander le dossier</span></a>
+              <a class="lien" href={`/contact/?sujet=essai&equipe=${encodeURIComponent(e.id)}#demande`}>Demander un essai</a>
+              {e.data.ageMin === 15 && <a class="lien" href={s.ufolep}>Adhésion M18 Ufolep</a>}
             </div>
           </article>
         ))
       }
-      <p class="aucun" hidden>
-        Aucun créneau ne correspond à cet âge pour le moment.
-        Écrivez-nous, on trouvera une solution.
-      </p>
+      <p class="aucun" hidden>Pas de groupe correspondant. <a href="/contact/?sujet=creneaux">Écrivez au club</a>.</p>
+    </div>
+    <p class="aide" id="compte" role="status"></p>
+    <div id="adhesion-simple">
+      <h2>Sans compétition</h2>
+      <p>Pour {s.simple} €, participez aux entraînements de votre section sans disputer de championnat officiel.</p>
+      <a class="lien" href={s.sansCompetition}>Adhésion simple sur HelloAsso</a>
+      <a class="lien" href="/contact/?sujet=inscription#demande">Demander un dossier</a>
     </div>
   </section>
 
@@ -116,7 +88,7 @@ const inscrire = boutiqueEnPause ? (lienEnAttendant ?? "/boutique/") : "/boutiqu
             <li>
               <p class="pour">{e.public}</p>
               <p class="quand">{e.jour} <b class="mono">{e.horaire}</b></p>
-              <p class="ou">{e.lieu}</p>
+              <p class="ou">{e.lieu}</p><Itineraire lieu={e.lieu} />
               <p class="quoi">{e.activite}</p>
             </li>
           ))}
@@ -129,28 +101,13 @@ const inscrire = boutiqueEnPause ? (lienEnAttendant ?? "/boutique/") : "/boutiqu
   }
 
   <section class="section wrap" id="inscription">
-    <div class="section-head"><h2>Comment s&rsquo;inscrire</h2></div>
-    <ol class="etapes">
-      <li>
-        <h3>Venez essayer</h3>
-        <p>Deux séances gratuites, sans licence. Prévenez-nous avant de venir pour qu&rsquo;un encadrant vous accueille.</p>
-      </li>
-      <li>
-        <h3>Réunissez les pièces</h3>
-        <p>Une photo d&rsquo;identité, le questionnaire de santé ou un certificat médical selon l&rsquo;âge, et l&rsquo;autorisation parentale pour les mineurs.</p>
-      </li>
-      <li>
-        <h3>Réglez la cotisation</h3>
-        <p>En ligne, ou sur place. Paiement en trois fois possible. Pass&rsquo;Sport, coupons ANCV et chèques vacances acceptés.</p>
-      </li>
-    </ol>
-    <p class="note">
-      Pour vous inscrire, <a class="lien" href="/contact/?sujet=inscription">écrivez-nous</a> :
-      nous vous envoyons le dossier et le lien de paiement en ligne.
-    </p>
+    <div class="section-head"><h2>Préparer son inscription</h2></div>
+    <ul class="etapes">
+      <li><h3>Pièces à fournir</h3><p>{s.pieces}</p></li>
+      <li><h3>Règlement</h3><p>{s.reglement}</p></li>
+    </ul>
   </section>
 </Base>
-
 <style>
   .picker {
     display: flex; flex-wrap: wrap; align-items: end; gap: 1rem 1.5rem;
@@ -216,17 +173,6 @@ const inscrire = boutiqueEnPause ? (lienEnAttendant ?? "/boutique/") : "/boutiqu
     display: flex; flex-wrap: wrap; gap: 0.8rem;
     padding-top: 1.1rem; border-top: 1px solid var(--hair);
   }
-  /* Quand plusieurs groupes conviennent, il faut le dire : sinon le
-     visiteur s'arrete au premier panneau et ignore les autres. */
-  .compte {
-    margin: 0 0 1rem;
-    font-family: "Barlow Semi Condensed", sans-serif;
-    font-weight: 600;
-    font-size: var(--s0);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--signal);
-  }
   .aucun { background: var(--noir-2); padding: 1.5rem; margin: 0; color: var(--fg-2); }
 
   .intro-ecoles { max-width: 62ch; margin: 0 0 1.5rem; color: var(--fg-2); font-size: var(--s2); }
@@ -246,85 +192,48 @@ const inscrire = boutiqueEnPause ? (lienEnAttendant ?? "/boutique/") : "/boutiqu
     list-style: none; counter-reset: etape; padding: 0; margin: 0;
     display: grid; gap: 1px; background: var(--hair); border: 1px solid var(--hair);
   }
-  @media (min-width: 820px) { .etapes { grid-template-columns: repeat(3, 1fr); } }
-  /* Numérotation : ici l'ordre porte une information reelle,
-     ces trois etapes se font dans cet ordre. */
-  .etapes li {
-    counter-increment: etape; background: var(--noir-2);
-    padding: clamp(1.2rem, 3vw, 1.8rem);
-  }
-  .etapes li::before {
-    content: counter(etape, decimal-leading-zero);
-    font-family: "Barlow Semi Condensed", sans-serif; font-size: var(--s0);
-    letter-spacing: 0.14em; color: var(--signal); display: block; margin-bottom: 0.6rem;
-  }
+  @media (min-width: 820px) { .etapes { grid-template-columns: repeat(2, 1fr); } }
+  .etapes li { background:var(--noir-2); padding:1.5rem; }
   .etapes h3 { font-size: 1.5rem; margin-bottom: 0.4rem; }
   .etapes p { margin: 0; color: var(--fg-2); font-size: 0.94rem; }
   .note { margin-top: 1.25rem; color: var(--fg-2); font-size: 0.9rem; }
+  .choix{padding-top:1rem}
+  .aide a, #choix-groupe a{color:var(--signal);text-underline-offset:.2em}
+  #choix-groupe {display:flex;flex-wrap:wrap;gap:.45rem;background:var(--noir);padding-bottom:1rem}
+  #choix-groupe a{border:1px solid var(--hair);padding:.6rem .8rem;text-decoration:none}
+  #choix-groupe a:hover {border-color:var(--signal)}
+  #adhesion-simple{margin-top:2rem;padding:1.5rem;border:1px solid var(--hair)}
+  #adhesion-simple h2{font-size:1.7rem}
+  #adhesion-simple .lien{margin:.5rem 1rem .5rem 0}
+  .res-cta {align-items:center;gap:1.1rem}
+  .resultat{min-width:0}
+  #compte{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  @media(max-width:550px){.picker>div,.picker select{width:100%}.res-cta .btn{width:100%}.faits{grid-template-columns:1fr}.res-cta{justify-content:center}.res-top h2{font-size:2rem}.resultat{padding:1rem}.picker select{font-size:1.65rem}}
 </style>
-
 <script>
-  const select = document.querySelector("#age");
-  const panneaux = [...document.querySelectorAll(".resultat")];
-  const aucun = document.querySelector(".aucun");
-
-  if (select instanceof HTMLSelectElement && aucun instanceof HTMLElement) {
-    const filtrer = (amener = false) => {
-      const age = Number(select.value);
-      let trouve = 0;
-      for (const p of panneaux) {
-        // Un âge peut correspondre a deux groupes (seniors et loisir) :
-        // on les affiche tous les deux plutot que d'en choisir un.
-        const el = p as HTMLElement;
-        const ok = age >= Number(el.dataset.min) && age <= Number(el.dataset.max);
-        el.hidden = !ok;
-        if (ok) trouve++;
-      }
-      aucun.hidden = trouve > 0;
-
-      /* On centre le panneau correspondant, pas le conteneur : sinon
-         le defilement s'arrete toujours au meme endroit, quel que soit
-         l'age choisi, et on croit que rien n'a change. */
-      const compte = document.querySelector("#compte");
-      if (compte instanceof HTMLElement) {
-        compte.hidden = trouve < 2;
-        // « 3 possibilités » a cote de « Deux possibilités » faisait bancal.
-        const MOTS = ["", "", "Deux", "Trois", "Quatre", "Cinq", "Six"];
-        compte.textContent = trouve > 1 ? `${MOTS[trouve] ?? trouve} possibilités · faites défiler` : "";
-      }
-
-      if (amener) {
-        const visibles = panneaux.filter((p) => !(p as HTMLElement).hidden);
-        const doux = matchMedia("(prefers-reduced-motion: reduce)").matches;
-        const comportement: ScrollBehavior = doux ? "auto" : "smooth";
-
-        if (visibles.length === 0) {
-          aucun.scrollIntoView({ behavior: comportement, block: "center" });
-        } else {
-          const haut = visibles[0].getBoundingClientRect().top;
-          const bas = visibles[visibles.length - 1].getBoundingClientRect().bottom;
-          /* Si tous les groupes proposes tiennent dans l'ecran, on centre
-             l'ensemble. Sinon on cale le premier en haut, pour que les
-             suivants restent visibles dessous plutot que hors cadre. */
-          const tientDansLEcran = bas - haut <= innerHeight - 120;
-          if (tientDansLEcran) {
-            const milieu = haut + (bas - haut) / 2;
-            scrollBy({ top: milieu - innerHeight / 2, behavior: comportement });
-          } else {
-            scrollBy({ top: haut - 90, behavior: comportement });
-          }
-        }
-      }
-    };
-    /* Arrive depuis la fiche d'une equipe (« Essayer cette equipe ») :
-       l'age du groupe est passe dans l'adresse, on le pre-selectionne pour
-       que le visiteur tombe directement sur le bon creneau. */
-    const demande = new URLSearchParams(location.search).get("age");
-    if (demande && [...select.options].some((o) => o.value === demande)) {
-      select.value = demande;
-    }
-
-    select.addEventListener("change", () => filtrer(true));
-    filtrer();
+  const annee = document.querySelector<HTMLSelectElement>("#annee")!;
+  const debut = Number(annee.dataset.saison);
+  const fiches = [...document.querySelectorAll<HTMLElement>(".resultat[data-min]")];
+  const groupes = document.querySelector<HTMLElement>("#choix-groupe")!;
+  const surclassement = document.getElementById("surclassement")!;
+  function afficher() {
+    const age = debut - Number(annee.value);
+    const m13 = age === 11 || age === 12;
+    const visibles = fiches.filter(f => age >= Number(f.dataset.min) && age <= Number(f.dataset.max) && !m13);
+    for(const f of fiches) f.hidden = !visibles.includes(f);
+    groupes.hidden = visibles.length < 2;
+    for(const lien of groupes.querySelectorAll("a")) lien.hidden = !visibles.some(f=>lien.hash === "#" + f.id);
+    surclassement.hidden = !m13;
+    document.getElementById("adhesion-simple")!.hidden = m13;
+    document.querySelector<HTMLElement>(".aucun")!.hidden = !annee.value || m13 || visibles.length > 0;
+    document.getElementById("compte")!.textContent = m13 ? "Accord du club nécessaire pour les M13" :
+      visibles.map(f => f.querySelector("h2")?.textContent).join(", ");
   }
+  const q = new URLSearchParams(location.search);
+  const cible = fiches.find(f=>"#"+f.id===location.hash);
+  const initial = cible ? debut-Number(cible.dataset.min) : q.has("age") ? debut-Number(q.get("age")) : null;
+  if (initial) annee.value = String(initial);
+  annee.addEventListener("change", () => { history.replaceState(null,"",location.pathname); afficher(); });
+  afficher();
+  if (cible) cible.scrollIntoView();
 </script>

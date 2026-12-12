@@ -1,4 +1,5 @@
 ---
+import ActionsMatch from "../components/ActionsMatch.astro";
 import Base from "../layouts/Base.astro";
 import ufolep from "../data/ufolep.json";
 import { matchs, classements, bilan, parSemaine, dateLongue, heure, gagne, finDuMatch, FUSEAU, nomClubMatch, rencontresUniques } from "../lib/donnees";
@@ -104,6 +105,7 @@ const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? "s" : ""}`;
                       {m.data.competition}
                       {m.data.lieu && <><br />{m.data.lieu}</>}
                     </p>
+                    <ActionsMatch match={m} />
                   </li>
                 );
               })}
@@ -118,6 +120,9 @@ const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? "s" : ""}`;
     <div class="section-head"><h2>Par équipe</h2></div>
 
     {/* Affiche par le script : sans lui, toutes les fiches restent visibles */}
+    <label class="choix-equipe" hidden>Choisir mon équipe
+      <select id="choix-equipe">{fiches.map(f => <option value={f.id}>{f.nom}</option>)}</select>
+    </label>
     <div class="onglets" role="tablist" aria-label="Équipes" hidden>
       {fiches.map((f, i) => (
         <button type="button" role="tab" id={`onglet-${f.id}`} aria-controls={f.id} aria-selected={i === 0 ? "true" : "false"} data-equipe={f.nom}>
@@ -222,6 +227,7 @@ const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? "s" : ""}`;
                     <span class="qui">{a.recoit} — {a.visite}</span>
                     <span class="ou">{m.data.lieu}</span>
                     <span class:list={["etat", { dom: m.data.domicile }]}>{m.data.domicile ? "Domicile" : "Extérieur"}</span>
+                    <ActionsMatch match={m} />
                   </li>
                 );
               })}
@@ -286,13 +292,11 @@ const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? "s" : ""}`;
   .onglets button > span { display: inline-block; transform: skewX(10deg); }
   .onglets button:hover { border-color: var(--signal); }
   .onglets [aria-selected="true"] { background: var(--signal); color: var(--sur-signal); border-color: var(--signal); }
-  /* Sur telephone, une seule rangee qui defile plutot que trois lignes de boutons */
-  @media (max-width: 699px) {
-    .onglets {
-      flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
-      margin-inline: calc(var(--pad) * -1); padding: 0.15rem var(--pad);
-    }
-    .onglets button { flex: none; }
+  .choix-equipe {display:none}
+  @media(max-width: 760px) {
+    .onglets {display:none}
+    .choix-equipe {display:grid;gap:.55rem;color:var(--fg-2);margin-bottom:1.5rem}
+    .choix-equipe select {color:var(--fg);background:var(--noir-2);border:1px solid var(--hair);border-left:3px solid var(--signal);padding:.8rem;font:600 1.15rem "Barlow Semi Condensed",sans-serif;width:100%}
   }
 
   .fiche + .fiche { margin-top: 3rem; }
@@ -383,7 +387,10 @@ const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? "s" : ""}`;
   const onglets = [...document.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
   if (liste && onglets.length > 1) {
     liste.hidden = false;
+    const menu = document.querySelector<HTMLSelectElement>("#choix-equipe")!;
+    menu.parentElement!.hidden = false;
     const choisir = (choisi: HTMLButtonElement, memoriser = true) => {
+      menu.value = choisi.getAttribute("aria-controls")!;
       for (const o of onglets) {
         const actif = o === choisi;
         o.setAttribute("aria-selected", String(actif));
@@ -393,6 +400,7 @@ const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? "s" : ""}`;
       // Memorise dans l'adresse : le lien se partage avec l'equipe choisie
       if (memoriser) history.replaceState(null, "", `?equipe=${encodeURIComponent(choisi.dataset.equipe!)}`);
     };
+    menu.addEventListener("change", () => choisir(onglets[menu.selectedIndex]));
     onglets.forEach((o, i) => {
       o.addEventListener("click", () => choisir(o));
       o.addEventListener("keydown", (e) => {

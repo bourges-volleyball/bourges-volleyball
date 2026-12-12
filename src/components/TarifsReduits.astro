@@ -1,0 +1,11 @@
+---
+import s from "../content/parametres/inscriptions.json";
+interface Props { equipe: string }
+const { equipe } = Astro.props;
+const loisir = equipe === "ufolep";
+---
+{(loisir || equipe.startsWith("seniors-")) && <div class="reductions">
+  <span><b>{loisir ? s.loisirReduit : s.seniorsReduit} €</b> pour les étudiants et demandeurs d’emploi sur justificatif.</span>
+  {loisir && <span>Avec YEPS, <b>{s.yeps} €</b> au tarif normal ou <b>{s.yepsReduit} €</b> au tarif réduit.</span>}
+</div>}
+<style>.reductions{margin-top:.55rem;color:var(--fg-2);font:400 1rem/1.4 "Barlow",sans-serif;display:grid;gap:.45rem}.reductions b{color:var(--fg);white-space:nowrap}</style>
